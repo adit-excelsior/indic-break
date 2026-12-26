@@ -593,5 +593,506 @@
       "Aadhaar"
     ],
     "notes": "Tests Indian legal/infrastructure acronyms and multi-syllable Indian proper nouns."
+  },
+  {
+    "id": "ml_curr_01",
+    "language_code": "ml-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "നിങ്ങളുടെ ₹2,15,400.50 NEFT ട്രാൻസ്ഫറും ₹3.50 Cr ലിമിറ്റിലെ 0.45% ചാർജും പൂർത്തിയായി.",
+    "critical_tokens": [
+      "215400.50",
+      "NEFT",
+      "3.50",
+      "0.45"
+    ],
+    "notes": "Tests Malayalam Indian lakh/crore grouping, .50 paise phrasing, and decimal percentage."
+  },
+  {
+    "id": "ml_code_01",
+    "language_code": "ml-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC കോഡ് FDRL0001428 ഉം UPI ID anu.26@okicici ഉം OTP 618429 ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക.",
+    "critical_tokens": [
+      "IFSC",
+      "FDRL0001428",
+      "UPI",
+      "OTP",
+      "618429"
+    ],
+    "notes": "Tests Federal Bank IFSC code, dotted UPI handle, and 6-digit OTP inside Malayalam."
+  },
+  {
+    "id": "ml_date_01",
+    "language_code": "ml-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "അപ്പോയിന്റ്മെന്റ് 18/01/2027-ന് 10:30 IST-നാണ്; +91-98470-11223 നമ്പറിൽ വിളിക്കുക.",
+    "critical_tokens": [
+      "18",
+      "01",
+      "2027",
+      "10",
+      "30",
+      "98470",
+      "11223"
+    ],
+    "notes": "Tests DD/MM/YYYY date, IST suffix in Malayalam, and Kerala mobile number segmentation."
+  },
+  {
+    "id": "ml_mix_01",
+    "language_code": "ml-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "നിങ്ങളുടെ KYC verification pending ആയതിനാൽ UPI autopay ഉം EMI debit ഉം താൽക്കാലികമായി നിർത്തി.",
+    "critical_tokens": [
+      "KYC",
+      "UPI",
+      "EMI"
+    ],
+    "notes": "Tests rapid mid-clause Malayalam-English fintech acronym switching."
+  },
+  {
+    "id": "ml_abbr_01",
+    "language_code": "ml-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Dr. Nair ക്ലിനിക് PIN 682016-ൽ ആണ്; രക്തത്തിലെ HbA1c 6.2% ഉം Rs. 750 ഫീസും രേഖപ്പെടുത്തി.",
+    "critical_tokens": [
+      "PIN",
+      "682016",
+      "6.2",
+      "750"
+    ],
+    "notes": "Tests Dr., Kochi PIN code, clinical HbA1c token, and Rs. currency abbreviation."
+  },
+  {
+    "id": "ml_pros_01",
+    "language_code": "ml-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "നിൽക്കൂ—₹1,299 (incl. GST) ബില്ല് ശരിക്കും cancel ചെയ്തോ?! വീണ്ടും check ചെയ്യൂ...",
+    "critical_tokens": [
+      "1299",
+      "GST"
+    ],
+    "notes": "Tests Malayalam prosody across em-dash, parenthetical English, interrobang, and ellipsis."
+  },
+  {
+    "id": "ml_noun_01",
+    "language_code": "ml-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Kochi മുതൽ Thiruvananthapuram വരെ IRCTC ബുക്കിംഗിന് Aadhaar ഉം DigiLocker ഉം ഉപയോഗിക്കുക.",
+    "critical_tokens": [
+      "Kochi",
+      "IRCTC",
+      "Aadhaar",
+      "DigiLocker"
+    ],
+    "notes": "Tests multi-syllable Kerala proper noun alongside IRCTC, Aadhaar, and DigiLocker."
+  },
+  {
+    "id": "mr_curr_01",
+    "language_code": "mr-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "तुमचा ₹3,40,750.50 चा IMPS व्यवहार झाला असून ₹2.80 Cr मर्यादेवर 0.30% शुल्क लागेल.",
+    "critical_tokens": [
+      "340750.50",
+      "IMPS",
+      "2.80",
+      "0.30"
+    ],
+    "notes": "Tests Marathi lakh/crore currency phrasing, .50 paise, IMPS acronym, and decimal fee."
+  },
+  {
+    "id": "mr_code_01",
+    "language_code": "mr-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC कोड MAHB0000112 आणि GSTIN 27AAACM1234F1Z2 तपासून OTP 482910 टाका.",
+    "critical_tokens": [
+      "IFSC",
+      "MAHB0000112",
+      "GSTIN",
+      "27AAACM1234F1Z2",
+      "OTP",
+      "482910"
+    ],
+    "notes": "Tests Bank of Maharashtra IFSC, 15-character GSTIN, and OTP in Marathi."
+  },
+  {
+    "id": "mr_date_01",
+    "language_code": "mr-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "मीटिंग 25/02/2027 रोजी 15:10 IST वाजता आहे; मदतीसाठी +91-98220-33445 वर कॉल करा.",
+    "critical_tokens": [
+      "25",
+      "02",
+      "2027",
+      "15",
+      "10",
+      "98220",
+      "33445"
+    ],
+    "notes": "Tests DD/MM/YYYY date, 24-hour clock, and Pune mobile number in Marathi."
+  },
+  {
+    "id": "mr_mix_01",
+    "language_code": "mr-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "तुमचा SIP mandate आणि CIBIL score update होईपर्यंत NACH auto-debit pause राहील.",
+    "critical_tokens": [
+      "SIP",
+      "CIBIL",
+      "NACH"
+    ],
+    "notes": "Tests Marathi-English financial acronym code-switching."
+  },
+  {
+    "id": "mr_abbr_01",
+    "language_code": "mr-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Sec. 80C अंतर्गत FY26 साठी Dr. Kulkarni यांनी PIN 411004 वर Rs. 2,500 चे बिल पाठवले.",
+    "critical_tokens": [
+      "80C",
+      "FY26",
+      "PIN",
+      "411004",
+      "2500"
+    ],
+    "notes": "Tests Sec., FY26, Dr., Pune PIN code, and Rs. inside Marathi."
+  },
+  {
+    "id": "mr_pros_01",
+    "language_code": "mr-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "थांबा—तुम्ही ₹1,799 (non-refundable) पॅक खरोखरच बुक केला का?! पुन्हा तपासा...",
+    "critical_tokens": [
+      "1799"
+    ],
+    "notes": "Tests Marathi prosody across em-dash, hyphenated parenthetical, interrobang, and ellipsis."
+  },
+  {
+    "id": "mr_noun_01",
+    "language_code": "mr-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Pune ते Nagpur प्रवासासाठी FASTag रिचार्ज करा आणि DigiLocker मध्ये Aadhaar लिंक करा.",
+    "critical_tokens": [
+      "Pune",
+      "Nagpur",
+      "FASTag",
+      "DigiLocker",
+      "Aadhaar"
+    ],
+    "notes": "Tests Maharashtra cities plus FASTag, DigiLocker, and Aadhaar."
+  },
+  {
+    "id": "gu_curr_01",
+    "language_code": "gu-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "તમારા ₹4,60,250.50 ના RTGS ટ્રાન્સફર અને ₹1.75 Cr ની લોન પર 7.85% વ્યાજ લાગુ પડે છે.",
+    "critical_tokens": [
+      "460250.50",
+      "RTGS",
+      "1.75",
+      "7.85"
+    ],
+    "notes": "Tests Gujarati Indian lakh/crore grouping, .50 paise phrasing, RTGS, and percentage."
+  },
+  {
+    "id": "gu_code_01",
+    "language_code": "gu-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC કોડ BARB0AHMEDA અને PAN AAACG1234K ચકાસવા માટે OTP 550912 દાખલ કરો.",
+    "critical_tokens": [
+      "IFSC",
+      "BARB0AHMEDA",
+      "PAN",
+      "AAACG1234K",
+      "OTP",
+      "550912"
+    ],
+    "notes": "Tests Bank of Baroda alphabetic-branch IFSC, PAN string, and OTP in Gujarati."
+  },
+  {
+    "id": "gu_date_01",
+    "language_code": "gu-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "ડિલિવરી 03/03/2027 ના રોજ 13:45 IST એ થશે; +91-98250-66778 પર સંપર્ક કરો.",
+    "critical_tokens": [
+      "03",
+      "2027",
+      "13",
+      "45",
+      "98250",
+      "66778"
+    ],
+    "notes": "Tests DD/MM/YYYY date, 24h timestamp, and Ahmedabad mobile number in Gujarati."
+  },
+  {
+    "id": "gu_mix_01",
+    "language_code": "gu-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "તમારું GST return filing અને UPI autopay mandate બંને KYC update પછી શરૂ થશે.",
+    "critical_tokens": [
+      "GST",
+      "UPI",
+      "KYC"
+    ],
+    "notes": "Tests Gujarati-English business/fintech acronyms mid-clause."
+  },
+  {
+    "id": "gu_abbr_01",
+    "language_code": "gu-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Dr. Patel નું ક્લિનિક PIN 380009 ખાતે છે; વજન 1.75 kg અને ચાર્જ Rs. 320 છે.",
+    "critical_tokens": [
+      "PIN",
+      "380009",
+      "1.75",
+      "320"
+    ],
+    "notes": "Tests Dr., Ahmedabad PIN, decimal weight, and Rs. inside Gujarati."
+  },
+  {
+    "id": "gu_pros_01",
+    "language_code": "gu-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "અરે ઊભા રહો—શું તમે ખરેખર ₹2,499 (plus GST) પ્લાન cancel કરી દીધો?! ફરી જુઓ...",
+    "critical_tokens": [
+      "2499",
+      "GST"
+    ],
+    "notes": "Tests Gujarati prosody across em-dash, parenthetical English, interrobang, and ellipsis."
+  },
+  {
+    "id": "gu_noun_01",
+    "language_code": "gu-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Ahmedabad થી Surat માટે IRCTC ટિકિટ બુક કરીને DigiLocker પર Aadhaar ચકાસો.",
+    "critical_tokens": [
+      "Ahmedabad",
+      "Surat",
+      "IRCTC",
+      "DigiLocker",
+      "Aadhaar"
+    ],
+    "notes": "Tests Gujarat cities plus IRCTC, DigiLocker, and Aadhaar."
+  },
+  {
+    "id": "pa_curr_01",
+    "language_code": "pa-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "ਤੁਹਾਡਾ ₹1,95,800.50 ਦਾ NEFT ਭੁਗਤਾਨ ਪੂਰਾ ਹੋਇਆ ਅਤੇ ₹2.40 Cr ਲਿਮਟ ਤੇ 0.25% ਛੋਟ ਹੈ।",
+    "critical_tokens": [
+      "195800.50",
+      "NEFT",
+      "2.40",
+      "0.25"
+    ],
+    "notes": "Tests Punjabi Gurmukhi Indian lakh/crore grouping, .50 paise, and percentage."
+  },
+  {
+    "id": "pa_code_01",
+    "language_code": "pa-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC ਕੋਡ PUNB0004310 ਅਤੇ UPI ID harpreet.26@okhdfcbank ਨਾਲ OTP 204819 ਭਰੋ।",
+    "critical_tokens": [
+      "IFSC",
+      "PUNB0004310",
+      "UPI",
+      "OTP",
+      "204819"
+    ],
+    "notes": "Tests PNB IFSC code, dotted UPI handle, and OTP inside Gurmukhi."
+  },
+  {
+    "id": "pa_date_01",
+    "language_code": "pa-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "ਅਪਾਇੰਟਮੈਂਟ 14/03/2027 ਨੂੰ 10:15 IST ਤੇ ਹੈ; ਸਹਾਇਤਾ ਲਈ +91-98140-55667 ਤੇ ਕਾਲ ਕਰੋ।",
+    "critical_tokens": [
+      "14",
+      "03",
+      "2027",
+      "10",
+      "15",
+      "98140",
+      "55667"
+    ],
+    "notes": "Tests DD/MM/YYYY date, IST clock, and Punjab mobile prefix in Punjabi."
+  },
+  {
+    "id": "pa_mix_01",
+    "language_code": "pa-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "ਤੁਹਾਡਾ KYC verification ਅਤੇ EMI auto-debit ਦੋਵੇਂ NACH approval ਤੋਂ ਬਾਅਦ ਚੱਲਣਗੇ।",
+    "critical_tokens": [
+      "KYC",
+      "EMI",
+      "NACH"
+    ],
+    "notes": "Tests Gurmukhi-English fintech acronyms mid-clause."
+  },
+  {
+    "id": "pa_abbr_01",
+    "language_code": "pa-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Dr. Gill ਦਾ ਕਲੀਨਿਕ PIN 160017 ਤੇ ਹੈ; BP 125/85 mmHg ਅਤੇ ਫੀਸ Rs. 400 ਦਰਜ ਕੀਤੀ ਗਈ।",
+    "critical_tokens": [
+      "PIN",
+      "160017",
+      "BP",
+      "125",
+      "85",
+      "400"
+    ],
+    "notes": "Tests Chandigarh PIN, slash blood-pressure reading, Dr., and Rs. in Punjabi."
+  },
+  {
+    "id": "pa_pros_01",
+    "language_code": "pa-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "ਰੁਕੋ—ਕੀ ਤੁਸੀਂ ₹3,200 (incl. tax) ਵਾਲਾ ਟਿਕਟ ਸੱਚਮੁੱਚ cancel ਕਰ ਦਿੱਤਾ?! ਫਿਰ ਦੇਖੋ...",
+    "critical_tokens": [
+      "3200"
+    ],
+    "notes": "Tests Punjabi prosody across em-dash, parenthetical English, interrobang, and ellipsis."
+  },
+  {
+    "id": "pa_noun_01",
+    "language_code": "pa-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Amritsar ਤੋਂ Chandigarh ਤੱਕ FASTag ਰੀਚਾਰਜ ਕਰੋ ਅਤੇ DigiLocker ਰਾਹੀਂ Aadhaar ਦਿਖਾਓ।",
+    "critical_tokens": [
+      "Amritsar",
+      "Chandigarh",
+      "FASTag",
+      "DigiLocker",
+      "Aadhaar"
+    ],
+    "notes": "Tests Punjab city names mixed with FASTag, DigiLocker, and Aadhaar."
+  },
+  {
+    "id": "od_curr_01",
+    "language_code": "od-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "ଆପଣଙ୍କ ₹1,65,300.50 ର NEFT ଟ୍ରାନ୍ସଫର୍ ଏବଂ ₹1.25 Cr ସୀମାରେ 0.40% ଚାର୍ଜ ଲାଗୁ ହେବ।",
+    "critical_tokens": [
+      "165300.50",
+      "NEFT",
+      "1.25",
+      "0.40"
+    ],
+    "notes": "Tests Odia (od-IN) Indian lakh/crore grouping, .50 paise phrasing, and percentage."
+  },
+  {
+    "id": "od_code_01",
+    "language_code": "od-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC କୋଡ୍ SBIN0000041 ଏବଂ PAN ABCPK4321D ଯାଞ୍ଚ କରି OTP 741852 ଦିଅନ୍ତୁ।",
+    "critical_tokens": [
+      "IFSC",
+      "SBIN0000041",
+      "PAN",
+      "ABCPK4321D",
+      "OTP",
+      "741852"
+    ],
+    "notes": "Tests SBI Bhubaneswar IFSC, PAN string, and 6-digit OTP inside Odia."
+  },
+  {
+    "id": "od_date_01",
+    "language_code": "od-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "ବୈଠକ 19/04/2027 ଦିନ 12:30 IST ରେ ଅଛି; ସହାୟତା ପାଇଁ +91-94370-22334 ରେ କଲ୍ କରନ୍ତୁ।",
+    "critical_tokens": [
+      "19",
+      "04",
+      "2027",
+      "12",
+      "30",
+      "94370",
+      "22334"
+    ],
+    "notes": "Tests DD/MM/YYYY date, IST clock, and Odisha mobile number in Odia."
+  },
+  {
+    "id": "od_mix_01",
+    "language_code": "od-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "ଆପଣଙ୍କ KYC verification ଏବଂ UPI autopay mandate ଏବେ active ଅଛି।",
+    "critical_tokens": [
+      "KYC",
+      "UPI"
+    ],
+    "notes": "Tests Odia-English mid-clause fintech code-switching."
+  },
+  {
+    "id": "od_abbr_01",
+    "language_code": "od-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Dr. Das ଙ୍କ କ୍ଲିନିକ୍ PIN 751001 ରେ ଅଛି; ଫିସ୍ Rs. 500 ଏବଂ ଦୂରତା 3.5 km ଅଟେ।",
+    "critical_tokens": [
+      "PIN",
+      "751001",
+      "500",
+      "3.5"
+    ],
+    "notes": "Tests Dr., Bhubaneswar PIN, Rs., and decimal distance in Odia."
+  },
+  {
+    "id": "od_pros_01",
+    "language_code": "od-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "ରହନ୍ତୁ—ଆପଣ ସତରେ ₹1,150 (incl. GST) ବିଲ୍ cancel କରିଦେଲେ କି?! ପୁଣି ଦେଖନ୍ତୁ...",
+    "critical_tokens": [
+      "1150",
+      "GST"
+    ],
+    "notes": "Tests Odia prosody across em-dash, parenthetical English, interrobang, and ellipsis."
+  },
+  {
+    "id": "od_noun_01",
+    "language_code": "od-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Bhubaneswar ରୁ Puri ଯିବା ପାଇଁ IRCTC ଟିକେଟ୍ ଏବଂ DigiLocker ରେ Aadhaar ଲିଙ୍କ କରନ୍ତୁ।",
+    "critical_tokens": [
+      "Bhubaneswar",
+      "Puri",
+      "IRCTC",
+      "DigiLocker",
+      "Aadhaar"
+    ],
+    "notes": "Tests Odisha cities alongside IRCTC, DigiLocker, and Aadhaar."
   }
 ]
