@@ -16,32 +16,49 @@ from sarvamai import AsyncSarvamAI
 from sarvamai.core.api_error import ApiError
 
 from indic_break.cache import ResultCache
-from indic_break.checks import analyze_wav_audio, run_deterministic_checks
+from indic_break.checks import (
+    analyze_wav_audio,
+    evaluate_pass_verdict,
+    run_deterministic_checks,
+)
+from indic_break.digest import generate_findings_markdown
 
 PRISM_QUESTIONS: dict[str, Any] = {
     "is_accurate": {
         "type": "noul",
         "instructions": (
-            "Does the round-trip transcript preserve the meaning, numbers, currency, "
-            "and alphanumeric codes of the expected text without synthesis errors?"
+            "Judge independently whether the round-trip transcript preserves the meaning, "
+            "numerical values, currency, dates, and alphanumeric codes of the expected text. "
+            "Treat mathematically equivalent formats as ACCURATE: '1.5' equals '1.50', "
+            "'575000' equals '5,75,000.00', spelled-out words like 'twelve lakh forty five thousand' "
+            "or 'एक लाख पच्चीस हज़ार' equal digits, and spaced letters like 'N E F T' equal 'NEFT'. "
+            "Ignore minor punctuation differences. Do NOT fail literal '.50' phrasing such as "
+            "'point five rupees' as an accuracy error; mark that in naturalness_quirk instead."
         ),
     },
     "failure_category": {
         "type": "choice",
-        "instructions": "Classify the primary TTS round-trip failure mode.",
+        "instructions": "Classify any GENUINE TTS round-trip error (use 'none' if values and words are preserved).",
         "criteria": {
-            "none": "No meaningful synthesis or pronunciation failure detected.",
-            "digit_corruption": "Currency, decimal, date, phone, or numeric digits were misspoken or dropped.",
-            "acronym_mangle": "IFSC, GSTIN, PAN, UPI, or other English acronyms/codes were garbled.",
-            "code_mix_collapse": "Transition between Indic script and English words broke down.",
-            "truncation_or_skip": "Words, clauses, or sentence endings were clipped or skipped.",
+            "none": "No genuine synthesis or pronunciation failure; formatting or spelled-out differences are equivalent.",
+            "digit_corruption": "A number, currency amount, date, or phone digit was genuinely wrong, altered, or dropped.",
+            "acronym_mangle": "IFSC, GSTIN, PAN, UPI, NEFT, or other English acronyms/codes were garbled or unreadable.",
+            "code_mix_collapse": "Transition between Indic script and English words broke down or became gibberish.",
+            "truncation_or_skip": "Words, clauses, or sentence endings were clipped or omitted.",
             "hallucination": "Extra syllables, repeated phrases, or unrelated words appeared.",
         },
     },
     "severity": {
         "type": "score",
-        "instructions": "Rate the user-facing impact of any error in a production Indian voice agent.",
+        "instructions": "Rate the user-facing impact of any genuine error in a production Indian voice agent.",
         "criteria": ["none", "minor", "moderate", "major", "critical"],
+    },
+    "naturalness_quirk": {
+        "type": "noul",
+        "instructions": (
+            "Even if accurate, does the transcript reveal an awkward literal reading for Indian users "
+            "(for example reading '.50' as 'point five rupees' instead of 'fifty paise')?"
+        ),
     },
 }
 
@@ -72,8 +89,6 @@ def load_corpus(
         cases = [c for c in cases if c["category"] in cat_set]
 
     if limit is not None and limit > 0:
-        # Interleave languages round-robin when slicing with --limit so small
-        # credit-safe runs still cover every selected Indian language.
         by_lang: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for case in cases:
             by_lang[case["language_code"]].append(case)
@@ -105,26 +120,29 @@ def summarize_results(
     completed = [r for r in results if r.get("status") == "ok"]
     failed_api = [r for r in results if r.get("status") != "ok"]
 
-    def is_pass(r: dict[str, Any]) -> bool:
-        det_ok = r["deterministic_checks"]["all_critical_tokens_preserved"]
-        prism_ok = r["prism"]["is_accurate_prob"] >= 0.65 and r["prism"]["failure_category"] == "none"
-        audio_ok = not r["audio_metrics"]["silence_anomaly"] and r["audio_metrics"]["rate_anomaly"] is None
-        return det_ok and prism_ok and audio_ok
-
-    passed_count = sum(1 for r in completed if is_pass(r))
+    passed_count = 0
+    paise_quirks_total = 0
     by_lang: dict[str, dict[str, Any]] = {}
     by_cat: dict[str, dict[str, Any]] = {}
     failure_modes = Counter()
 
     for r in completed:
-        passed = is_pass(r)
+        passed, reason = evaluate_pass_verdict(r)
         r["passed"] = passed
+        r["verdict_reason"] = reason
+        if passed:
+            passed_count += 1
+        has_paise_quirk = bool(r.get("deterministic_checks", {}).get("paise_quirk", {}).get("detected"))
+        if has_paise_quirk:
+            paise_quirks_total += 1
         failure_modes[r["prism"]["failure_category"]] += 1
 
         lang = r["language_code"]
-        lang_bucket = by_lang.setdefault(lang, {"total": 0, "passed": 0, "failed": 0})
+        lang_bucket = by_lang.setdefault(lang, {"total": 0, "passed": 0, "failed": 0, "paise_quirks": 0})
         lang_bucket["total"] += 1
         lang_bucket["passed" if passed else "failed"] += 1
+        if has_paise_quirk:
+            lang_bucket["paise_quirks"] += 1
 
         cat = r["category"]
         cat_bucket = by_cat.setdefault(cat, {"total": 0, "passed": 0, "failed": 0})
@@ -137,13 +155,15 @@ def summarize_results(
     tts_latencies = [r["latency_ms"]["tts"] for r in completed]
     stt_latencies = [r["latency_ms"]["stt"] for r in completed]
     prism_latencies = [r["latency_ms"]["prism"] for r in completed]
+    tr_latencies = [r["latency_ms"]["translate"] for r in completed if r["latency_ms"].get("translate") is not None]
 
     worst_cases = sorted(
         [r for r in completed if not r.get("passed", False)],
         key=lambda r: (-r["prism"]["severity_score"], r["prism"]["is_accurate_prob"]),
-    )[:10]
+    )[:15]
 
     return {
+        "schema_version": "day3-unanchored-v2",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "model_label": model_label,
         "target_slug": target_slug,
@@ -155,6 +175,8 @@ def summarize_results(
             "passed": passed_count,
             "failed": len(completed) - passed_count,
             "pass_rate": round(passed_count / len(completed), 4) if completed else 0.0,
+            "paise_quirks": paise_quirks_total,
+            "languages_covered": len(by_lang),
             "cache_hits": sum(1 for r in completed if r.get("from_cache")),
         },
         "latency_ms": {
@@ -162,6 +184,7 @@ def summarize_results(
             "tts_p95": _percentile(tts_latencies, 95),
             "stt_p50": _percentile(stt_latencies, 50),
             "prism_p50": _percentile(prism_latencies, 50),
+            "translate_p50": _percentile(tr_latencies, 50),
             "tts_mean": round(statistics.mean(tts_latencies), 1) if tts_latencies else None,
         },
         "failure_mode_counts": dict(failure_modes),
@@ -170,6 +193,32 @@ def summarize_results(
         "worst_case_ids": [r["id"] for r in worst_cases],
         "results": results,
     }
+
+
+async def _translate_to_english(
+    client: AsyncSarvamAI,
+    text: str,
+    source_lang: str,
+    translate_model: str,
+) -> tuple[str | None, float | None, str]:
+    if source_lang == "en-IN" or not text.strip():
+        return text if source_lang == "en-IN" else None, None, "skipped_english"
+
+    t0 = time.perf_counter()
+    try:
+        resp = await client.text.translate(
+            input=text[:950],
+            source_language_code=source_lang,
+            target_language_code="en-IN",
+            model=translate_model,
+            mode="formal",
+        )
+        translated = getattr(resp, "translated_text", None) or (
+            resp.get("translated_text") if isinstance(resp, dict) else None
+        )
+        return translated, round((time.perf_counter() - t0) * 1000, 1), "ok"
+    except Exception as exc:
+        return None, round((time.perf_counter() - t0) * 1000, 1), f"error:{type(exc).__name__}"
 
 
 async def evaluate_case(
@@ -183,8 +232,11 @@ async def evaluate_case(
     model_label: str,
     target_slug: str,
     enable_preprocessing: bool,
+    enable_translate: bool,
+    translate_model: str,
     sample_rate: int,
     refresh_cache: bool,
+    regrade_cached: bool,
 ) -> dict[str, Any]:
     cache_key = cache.build_key(
         case_id=case["id"],
@@ -197,66 +249,91 @@ async def evaluate_case(
         stt_mode=case["stt_mode"],
     )
 
-    if not refresh_cache:
-        cached = cache.get(target_slug, cache_key)
-        if cached is not None:
-            cached["from_cache"] = True
-            return cached
+    cached = None if refresh_cache else cache.get(target_slug, cache_key)
+    _, wav_path = cache.paths(target_slug, cache_key)
 
     async with semaphore:
         try:
-            # 1. Synthesize audio via TTS
-            t0 = time.perf_counter()
-            tts_resp = await client.text_to_speech.convert(
-                text=case["text"],
-                language_code=case["language_code"],
-                model=tts_model,
-                speaker=tts_speaker,
-                speech_sample_rate=sample_rate,
-                output_audio_codec="wav",
-                enable_preprocessing=enable_preprocessing,
-            )
-            tts_latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+            if cached is not None and not regrade_cached and cached.get("prism_schema") == "day3-unanchored-v2":
+                cached["from_cache"] = True
+                if enable_translate and not cached.get("english_back_translation") and case["language_code"] != "en-IN":
+                    en_bt, tr_ms, tr_status = await _translate_to_english(
+                        client, cached["transcript"], case["language_code"], translate_model
+                    )
+                    cached["english_back_translation"] = en_bt
+                    cached["translation_status"] = tr_status
+                    cached["latency_ms"]["translate"] = tr_ms
+                    cache.put(target_slug, cache_key, cached, wav_path.read_bytes())
+                return cached
 
-            if not getattr(tts_resp, "audios", None):
-                raise RuntimeError("TTS response returned no audio payloads.")
-
-            wav_bytes = base64.b64decode(tts_resp.audios[0])
-            audio_metrics = analyze_wav_audio(wav_bytes, case["text"])
-
-            # Write WAV into cache path so multipart file upload uses an open binary handle
-            _, wav_path = cache.paths(target_slug, cache_key)
-            wav_path.write_bytes(wav_bytes)
-
-            # 2. Round-trip transcription via Saaras v4 (no keyterms so TTS glitches are not masked)
-            t1 = time.perf_counter()
-            with wav_path.open("rb") as audio_file:
-                stt_resp = await client.speech_to_text.transcribe(
-                    file=audio_file,
-                    model="saaras:v4",
-                    mode=case["stt_mode"],
+            if cached is not None and wav_path.exists():
+                wav_bytes = wav_path.read_bytes()
+                audio_metrics = cached.get("audio_metrics") or analyze_wav_audio(wav_bytes, case["text"])
+                transcript = cached["transcript"]
+                tts_latency_ms = cached["latency_ms"]["tts"]
+                stt_latency_ms = cached["latency_ms"]["stt"]
+                from_cache = True
+            else:
+                t0 = time.perf_counter()
+                tts_resp = await client.text_to_speech.convert(
+                    text=case["text"],
                     language_code=case["language_code"],
+                    model=tts_model,
+                    speaker=tts_speaker,
+                    speech_sample_rate=sample_rate,
+                    output_audio_codec="wav",
+                    enable_preprocessing=enable_preprocessing,
                 )
-            stt_latency_ms = round((time.perf_counter() - t1) * 1000, 1)
-            transcript = stt_resp.transcript
+                tts_latency_ms = round((time.perf_counter() - t0) * 1000, 1)
 
-            # 3. Deterministic checks
+                if not getattr(tts_resp, "audios", None):
+                    raise RuntimeError("TTS response returned no audio payloads.")
+
+                wav_bytes = base64.b64decode(tts_resp.audios[0])
+                audio_metrics = analyze_wav_audio(wav_bytes, case["text"])
+                wav_path.write_bytes(wav_bytes)
+
+                t1 = time.perf_counter()
+                with wav_path.open("rb") as audio_file:
+                    stt_resp = await client.speech_to_text.transcribe(
+                        file=audio_file,
+                        model="saaras:v4",
+                        mode=case["stt_mode"],
+                        language_code=case["language_code"],
+                    )
+                stt_latency_ms = round((time.perf_counter() - t1) * 1000, 1)
+                transcript = stt_resp.transcript
+                from_cache = False
+
             det_checks = run_deterministic_checks(
                 case["text"],
                 transcript,
                 critical_tokens=case.get("critical_tokens"),
             )
 
-            # 4. Calibrated grading via Sarvam Prism
-            prism_state = {
-                "case_id": case["id"],
+            if enable_translate:
+                en_bt, tr_latency_ms, tr_status = await _translate_to_english(
+                    client, transcript, case["language_code"], translate_model
+                )
+            else:
+                en_bt = transcript if case["language_code"] == "en-IN" else None
+                tr_latency_ms, tr_status = None, "disabled"
+
+            prism_state: dict[str, Any] = {
                 "language_code": case["language_code"],
                 "category": case["category"],
                 "expected_text": case["text"],
                 "round_trip_transcript": transcript,
-                "audio_metrics": audio_metrics,
-                "deterministic_checks": det_checks,
+                "audio_metrics": {
+                    "duration_sec": audio_metrics["duration_sec"],
+                    "chars_per_sec": audio_metrics["chars_per_sec"],
+                    "silence_anomaly": audio_metrics["silence_anomaly"],
+                    "rate_anomaly": audio_metrics["rate_anomaly"],
+                },
             }
+            if en_bt and case["language_code"] != "en-IN":
+                prism_state["english_back_translation"] = en_bt
+
             t2 = time.perf_counter()
             prism_resp = await client.decisions.create(
                 model="sarvam-prism",
@@ -268,10 +345,12 @@ async def evaluate_case(
             ans_acc = prism_resp.answers["is_accurate"]
             ans_cat = prism_resp.answers["failure_category"]
             ans_sev = prism_resp.answers["severity"]
+            ans_nat = prism_resp.answers.get("naturalness_quirk")
 
             result: dict[str, Any] = {
                 "status": "ok",
-                "from_cache": False,
+                "prism_schema": "day3-unanchored-v2",
+                "from_cache": from_cache,
                 "id": case["id"],
                 "model_label": model_label,
                 "language_code": case["language_code"],
@@ -280,11 +359,14 @@ async def evaluate_case(
                 "enable_preprocessing": enable_preprocessing,
                 "expected_text": case["text"],
                 "transcript": transcript,
+                "english_back_translation": en_bt,
+                "translation_status": tr_status,
                 "notes": case.get("notes", ""),
                 "latency_ms": {
                     "tts": tts_latency_ms,
                     "stt": stt_latency_ms,
                     "prism": prism_latency_ms,
+                    "translate": tr_latency_ms,
                 },
                 "audio_metrics": audio_metrics,
                 "deterministic_checks": det_checks,
@@ -294,6 +376,7 @@ async def evaluate_case(
                     "failure_category_prob": round(ans_cat.probabilities[ans_cat.choice], 4),
                     "severity_score": round(ans_sev.score, 3),
                     "severity_label": ans_sev.legend[str(round(ans_sev.score))],
+                    "naturalness_quirk_prob": round(ans_nat.noul, 4) if ans_nat is not None else None,
                 },
             }
             cache.put(target_slug, cache_key, result, wav_bytes)
@@ -309,7 +392,7 @@ async def evaluate_case(
                 "error_status_code": exc.status_code,
                 "error_body": str(exc.body),
             }
-        except Exception as exc:  # pragma: no cover - defensive runtime catch
+        except Exception as exc:  # pragma: no cover
             return {
                 "status": "error",
                 "id": case["id"],
@@ -329,11 +412,15 @@ async def run_batch_audit(
     limit: int | None = None,
     concurrency: int = 3,
     enable_preprocessing: bool = False,
+    enable_translate: bool = False,
+    generate_digest: bool = False,
     sample_rate: int = 16000,
     refresh_cache: bool = False,
+    regrade_cached: bool = False,
 ) -> tuple[dict[str, Any], Path]:
     load_dotenv()
     api_key = require_env("SARVAM_API_KEY")
+    translate_model = os.getenv("SARVAM_TRANSLATE_MODEL", "mayura:v1").strip() or "mayura:v1"
 
     if target == "baseline":
         tts_model = os.getenv("SARVAM_BASELINE_TTS_MODEL", "bulbul:v4-flash").strip()
@@ -346,12 +433,7 @@ async def run_batch_audit(
         model_label = "Sarvam's latest TTS model"
         target_slug = "latest_tts"
 
-    cases = load_corpus(
-        corpus_path,
-        languages=languages,
-        categories=categories,
-        limit=limit,
-    )
+    cases = load_corpus(corpus_path, languages=languages, categories=categories, limit=limit)
     if not cases:
         raise SystemExit("No test cases matched your filters.")
 
@@ -361,26 +443,22 @@ async def run_batch_audit(
 
     tasks = [
         evaluate_case(
-            client,
-            semaphore,
-            cache,
-            case,
-            tts_model=tts_model,
-            tts_speaker=tts_speaker,
-            model_label=model_label,
-            target_slug=target_slug,
+            client, semaphore, cache, case,
+            tts_model=tts_model, tts_speaker=tts_speaker,
+            model_label=model_label, target_slug=target_slug,
             enable_preprocessing=enable_preprocessing,
+            enable_translate=enable_translate,
+            translate_model=translate_model,
             sample_rate=sample_rate,
             refresh_cache=refresh_cache,
+            regrade_cached=regrade_cached,
         )
         for case in cases
     ]
     results = await asyncio.gather(*tasks)
 
     summary = summarize_results(
-        results,
-        model_label=model_label,
-        target_slug=target_slug,
+        results, model_label=model_label, target_slug=target_slug,
         enable_preprocessing=enable_preprocessing,
     )
 
@@ -390,4 +468,11 @@ async def run_batch_audit(
     run_dir.mkdir(parents=True, exist_ok=True)
     report_path = run_dir / "report.json"
     report_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if generate_digest:
+        md_text, source = await generate_findings_markdown(summary, api_key=api_key, use_llm=True)
+        (run_dir / "FINDINGS.md").write_text(md_text, encoding="utf-8")
+        summary["findings_source"] = source
+        report_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
     return summary, report_path
