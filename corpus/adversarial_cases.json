@@ -1,1 +1,597 @@
-{}
+[
+  {
+    "id": "hi_curr_01",
+    "language_code": "hi-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "आपका ₹1,25,000.50 का NEFT transfer और ₹4.75 Cr की limit पर -0.25% fee लागू होगी।",
+    "critical_tokens": [
+      "125000.50",
+      "4.75",
+      "0.25",
+      "NEFT"
+    ],
+    "notes": "Tests Indian comma grouping (lakhs), decimal paise, Cr abbreviation, and negative percentage."
+  },
+  {
+    "id": "hi_code_01",
+    "language_code": "hi-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "कृपया IFSC code HDFC0004812 और PAN ABCDE1234F के साथ OTP 849201 verify करें।",
+    "critical_tokens": [
+      "IFSC",
+      "HDFC0004812",
+      "PAN",
+      "ABCDE1234F",
+      "OTP",
+      "849201"
+    ],
+    "notes": "Tests letter-by-letter alphanumeric codes (IFSC/PAN) and 6-digit OTP preservation."
+  },
+  {
+    "id": "hi_date_01",
+    "language_code": "hi-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "आपकी appointment 12/04/2026 को 14:35 IST पर है; सहायता के लिए +91-98480-12345 पर कॉल करें।",
+    "critical_tokens": [
+      "12",
+      "04",
+      "2026",
+      "14",
+      "35",
+      "98480",
+      "12345"
+    ],
+    "notes": "Tests Indian DD/MM/YYYY date, 24-hour IST timestamp, and +91 mobile number segmentation."
+  },
+  {
+    "id": "hi_mix_01",
+    "language_code": "hi-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "अगर आपका KYC verification pending है, तो UPI autopay और EMI moratorium दोनों pause हो जाएंगे।",
+    "critical_tokens": [
+      "KYC",
+      "UPI",
+      "EMI"
+    ],
+    "notes": "Tests rapid mid-clause switches between Devanagari and English fintech acronyms."
+  },
+  {
+    "id": "hi_abbr_01",
+    "language_code": "hi-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Dr. Sharma ने Sec. 80C के तहत FY26 का बिल भेजा, और fasting sugar 118 mg/dL दर्ज की गई।",
+    "critical_tokens": [
+      "80C",
+      "FY26",
+      "118"
+    ],
+    "notes": "Tests period-based abbreviations (Dr., Sec.), fiscal year shorthand, and clinical units."
+  },
+  {
+    "id": "hi_pros_01",
+    "language_code": "hi-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "रुकिए—क्या आपने सच में ₹999 (excl. GST) का plan cancel कर दिया?! फिर से check कीजिए...",
+    "critical_tokens": [
+      "999",
+      "GST"
+    ],
+    "notes": "Tests em-dash interruption, parenthetical abbreviation, interrobang, and trailing ellipsis."
+  },
+  {
+    "id": "hi_noun_01",
+    "language_code": "hi-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "DigiLocker से अपना Aadhaar और FASTag लिंक करें ताकि IRCTC और Ayushman Bharat सेवाएं तुरंत मिलें।",
+    "critical_tokens": [
+      "DigiLocker",
+      "Aadhaar",
+      "FASTag",
+      "IRCTC"
+    ],
+    "notes": "Tests CamelCase Indian digital public infrastructure names inside Devanagari prose."
+  },
+  {
+    "id": "te_curr_01",
+    "language_code": "te-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "మీ ఖాతాలో ₹2,45,600.75 జమ అయింది, మరియు ₹1.50 Cr రుణంపై 8.35% వడ్డీ వర్తిస్తుంది.",
+    "critical_tokens": [
+      "245600.75",
+      "1.50",
+      "8.35"
+    ],
+    "notes": "Tests Telugu reading of lakhs, paise decimals, Cr unit, and decimal interest rates."
+  },
+  {
+    "id": "te_code_01",
+    "language_code": "te-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC కోడ్ SBIN0001928 మరియు UPI ID kiran.88@okaxis ద్వారా PNR 642190 చెక్ చేయండి.",
+    "critical_tokens": [
+      "IFSC",
+      "SBIN0001928",
+      "UPI",
+      "PNR",
+      "642190"
+    ],
+    "notes": "Tests IFSC alphanumeric, email-style UPI handle, and 6-digit PNR inside Telugu."
+  },
+  {
+    "id": "te_date_01",
+    "language_code": "te-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "మీ డెలివరీ 28/12/2026న 16:45 IST కు వస్తుంది; 1800-266-0199 నంబర్‌కు కాల్ చేయండి.",
+    "critical_tokens": [
+      "28",
+      "12",
+      "2026",
+      "16",
+      "45",
+      "1800",
+      "266",
+      "0199"
+    ],
+    "notes": "Tests date, 24h time, and Indian toll-free number parsing in Telugu."
+  },
+  {
+    "id": "te_mix_01",
+    "language_code": "te-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "మీ API rate limit దాటిపోయింది, కాబట్టి webhook retry మరియు SLA alert ఆటోమేటిక్‌గా ఆగాయి.",
+    "critical_tokens": [
+      "API",
+      "SLA"
+    ],
+    "notes": "Tests English developer/SaaS terminology embedded inside Telugu grammar."
+  },
+  {
+    "id": "te_abbr_01",
+    "language_code": "te-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Dr. Reddy క్లినిక్ PIN 500081 వద్ద ఉంది, మరియు హైవే వేగ పరిమితి 80 km/hr మాత్రమే.",
+    "critical_tokens": [
+      "PIN",
+      "500081",
+      "80"
+    ],
+    "notes": "Tests Dr. honorific, 6-digit Indian PIN code, and slash-separated speed unit."
+  },
+  {
+    "id": "te_pros_01",
+    "language_code": "te-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "ఆగండి—ఈ బిల్లు ₹1,499 (incl. tax) మాత్రమేనా?! మళ్ళీ సరిగ్గా చూడండి...",
+    "critical_tokens": [
+      "1499"
+    ],
+    "notes": "Tests Telugu prosody across em-dash, parenthetical English, interrobang, and ellipsis."
+  },
+  {
+    "id": "te_noun_01",
+    "language_code": "te-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Hyderabad నుండి Bengaluru వరకు FASTag రీఛార్జ్ చేసి DigiLocker లో RC అప్‌లోడ్ చేయండి.",
+    "critical_tokens": [
+      "Hyderabad",
+      "Bengaluru",
+      "FASTag",
+      "DigiLocker",
+      "RC"
+    ],
+    "notes": "Tests South Indian city names and Indian digital service proper nouns in Telugu."
+  },
+  {
+    "id": "ta_curr_01",
+    "language_code": "ta-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "உங்கள் ₹3,10,500.25 RTGS பரிமாற்றம் முடிந்தது; ஆண்டு வட்டி 7.15% ஆகும்.",
+    "critical_tokens": [
+      "310500.25",
+      "RTGS",
+      "7.15"
+    ],
+    "notes": "Tests Tamil Indian-numbering currency, RTGS acronym, and percentage decimal."
+  },
+  {
+    "id": "ta_code_01",
+    "language_code": "ta-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC குறியீடு ICIC0000419 மற்றும் GSTIN 33AABCU9603R1ZM சரிபார்க்கப்பட்டது; OTP 519042.",
+    "critical_tokens": [
+      "IFSC",
+      "ICIC0000419",
+      "GSTIN",
+      "33AABCU9603R1ZM",
+      "OTP",
+      "519042"
+    ],
+    "notes": "Tests 15-character GSTIN plus IFSC and OTP inside Tamil."
+  },
+  {
+    "id": "ta_date_01",
+    "language_code": "ta-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "நேர்காணல் 09/01/2027 அன்று 09:15 IST மணிக்கு; +91-94440-56789 எண்ணில் தொடர்பு கொள்ளவும்.",
+    "critical_tokens": [
+      "09",
+      "01",
+      "2027",
+      "15",
+      "94440",
+      "56789"
+    ],
+    "notes": "Tests leading-zero dates/times and Chennai mobile prefix in Tamil."
+  },
+  {
+    "id": "ta_mix_01",
+    "language_code": "ta-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "உங்கள் credit card auto-debit மற்றும் UPI mandate இரண்டும் KYC update பிறகு செயல்படும்.",
+    "critical_tokens": [
+      "UPI",
+      "KYC"
+    ],
+    "notes": "Tests hyphenated English terms and banking acronyms inside Tamil."
+  },
+  {
+    "id": "ta_abbr_01",
+    "language_code": "ta-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "St. Thomas Mount PIN 600016 முகவரிக்கு 2.5 kg பார்சல் Rs. 180 கட்டணத்தில் அனுப்பப்பட்டது.",
+    "critical_tokens": [
+      "PIN",
+      "600016",
+      "2.5",
+      "180"
+    ],
+    "notes": "Tests ambiguous 'St.' (Saint vs Street), PIN code, decimal weight, and 'Rs.'."
+  },
+  {
+    "id": "ta_pros_01",
+    "language_code": "ta-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "நில்லுங்கள்—உங்கள் order #TN-408 (cash on delivery) ரத்து ஆகிவிட்டதா?! உடனே பாருங்கள்...",
+    "critical_tokens": [
+      "408"
+    ],
+    "notes": "Tests hash-prefixed order ID, em-dash, parenthetical clause, and interrobang in Tamil."
+  },
+  {
+    "id": "ta_noun_01",
+    "language_code": "ta-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Chennai முதல் Coimbatore வரை IRCTC டிக்கெட் முன்பதிவு செய்து Aadhaar மூலம் உறுதிப்படுத்தவும்.",
+    "critical_tokens": [
+      "Chennai",
+      "Coimbatore",
+      "IRCTC",
+      "Aadhaar"
+    ],
+    "notes": "Tests Tamil Nadu city names alongside IRCTC and Aadhaar."
+  },
+  {
+    "id": "kn_curr_01",
+    "language_code": "kn-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "ನಿಮ್ಮ ₹5,75,000.00 FD ಮೆಚ್ಯೂರಿಟಿ ಆಗಿದೆ ಮತ್ತು ₹2.25 Cr ಪಾಲಿಸಿಗೆ 0.50% ಬೋನಸ್ ಇದೆ.",
+    "critical_tokens": [
+      "575000.00",
+      "FD",
+      "2.25",
+      "0.50"
+    ],
+    "notes": "Tests Kannada currency with trailing .00 paise, FD acronym, and decimal crore."
+  },
+  {
+    "id": "kn_code_01",
+    "language_code": "kn-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC ಕೋಡ್ CNRB0000842 ಮತ್ತು UPI ID deepa.k@okhdfcbank ಗೆ OTP 730194 ನಮೂದಿಸಿ.",
+    "critical_tokens": [
+      "IFSC",
+      "CNRB0000842",
+      "UPI",
+      "OTP",
+      "730194"
+    ],
+    "notes": "Tests Canara Bank IFSC, dotted UPI handle, and OTP inside Kannada."
+  },
+  {
+    "id": "kn_date_01",
+    "language_code": "kn-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "ಸಭೆ 15/02/2027 ರಂದು 11:20 IST ಕ್ಕೆ ನಿಗದಿಯಾಗಿದೆ; ಸಹಾಯಕ್ಕೆ +91-99001-43210 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "critical_tokens": [
+      "15",
+      "02",
+      "2027",
+      "11",
+      "20",
+      "99001",
+      "43210"
+    ],
+    "notes": "Tests DD/MM/YYYY date, IST clock, and Karnataka mobile number in Kannada."
+  },
+  {
+    "id": "kn_mix_01",
+    "language_code": "kn-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "ನಿಮ್ಮ SIP mandate ಮತ್ತು e-KYC verification ಎರಡೂ NACH approval ನಂತರ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತವೆ.",
+    "critical_tokens": [
+      "SIP",
+      "KYC",
+      "NACH"
+    ],
+    "notes": "Tests hyphenated e-KYC plus SIP and NACH acronyms inside Kannada."
+  },
+  {
+    "id": "kn_abbr_01",
+    "language_code": "kn-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Indiranagar PIN 560038 ವಿಳಾಸದಲ್ಲಿ Dr. Rao ಅವರ ಕ್ಲಿನಿಕ್ ಇದೆ; BP 120/80 mmHg ಸಾಮಾನ್ಯವಾಗಿದೆ.",
+    "critical_tokens": [
+      "PIN",
+      "560038",
+      "BP",
+      "120",
+      "80"
+    ],
+    "notes": "Tests slash-formatted blood pressure reading (120/80 mmHg) vs dates, plus Bengaluru PIN."
+  },
+  {
+    "id": "kn_pros_01",
+    "language_code": "kn-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "ತಡೆಯಿರಿ—₹850 (plus 18% GST) ಕಡಿತಗೊಂಡಿದೆಯೇ?! ತಕ್ಷಣ statement ಪರಿಶೀಲಿಸಿ...",
+    "critical_tokens": [
+      "850",
+      "18",
+      "GST"
+    ],
+    "notes": "Tests Kannada prosody with em-dash, nested percentage in parentheses, and interrobang."
+  },
+  {
+    "id": "kn_noun_01",
+    "language_code": "kn-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Bengaluru Metro Namma Card ಅನ್ನು UPI ಮತ್ತು DigiLocker ಮೂಲಕ ತಕ್ಷಣವೇ link ಮಾಡಬಹುದು.",
+    "critical_tokens": [
+      "Bengaluru",
+      "UPI",
+      "DigiLocker"
+    ],
+    "notes": "Tests local Bengaluru transit terminology mixed with UPI and DigiLocker."
+  },
+  {
+    "id": "bn_curr_01",
+    "language_code": "bn-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "codemix",
+    "text": "আপনার ₹1,85,400.50 IMPS পেমেন্ট সফল হয়েছে এবং ₹3.20 Cr লেনদেনে 0.15% চার্জ প্রযোজ্য।",
+    "critical_tokens": [
+      "185400.50",
+      "IMPS",
+      "3.20",
+      "0.15"
+    ],
+    "notes": "Tests Bengali Indian numbering, IMPS acronym, and small fractional percentage."
+  },
+  {
+    "id": "bn_code_01",
+    "language_code": "bn-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "codemix",
+    "text": "IFSC কোড UTIB0000104 এবং PAN BNZPM2501F যাচাই করতে OTP 394812 লিখুন।",
+    "critical_tokens": [
+      "IFSC",
+      "UTIB0000104",
+      "PAN",
+      "BNZPM2501F",
+      "OTP",
+      "394812"
+    ],
+    "notes": "Tests Axis Bank IFSC, PAN string, and 6-digit OTP inside Bengali."
+  },
+  {
+    "id": "bn_date_01",
+    "language_code": "bn-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "codemix",
+    "text": "আপনার ট্রেন 22/01/2027 তারিখ 19:05 IST-এ ছাড়বে; তথ্যের জন্য +91-98300-77665 নম্বরে কল করুন।",
+    "critical_tokens": [
+      "22",
+      "01",
+      "2027",
+      "19",
+      "05",
+      "98300",
+      "77665"
+    ],
+    "notes": "Tests hyphenated Bengali case suffix on IST ('IST-এ') plus Kolkata mobile number."
+  },
+  {
+    "id": "bn_mix_01",
+    "language_code": "bn-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "আপনার EMI auto-debit এবং CIBIL score আপডেট করতে video KYC সম্পন্ন করুন।",
+    "critical_tokens": [
+      "EMI",
+      "CIBIL",
+      "KYC"
+    ],
+    "notes": "Tests CIBIL, EMI, and video KYC code-switching inside Bengali."
+  },
+  {
+    "id": "bn_abbr_01",
+    "language_code": "bn-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "codemix",
+    "text": "Park St. PIN 700016-এ Dr. Sen-এর চেম্বার আছে; কোলেস্টেরল 195 mg/dL রিপোর্ট এসেছে।",
+    "critical_tokens": [
+      "PIN",
+      "700016",
+      "195"
+    ],
+    "notes": "Tests 'Park St.' (Street vs Saint) plus Bengali hyphenated suffixes on English tokens."
+  },
+  {
+    "id": "bn_pros_01",
+    "language_code": "bn-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "codemix",
+    "text": "দাঁড়ান—আপনি কি সত্যিই ₹2,999 (non-refundable) টিকিট বুক করে ফেললেন?! আবার দেখুন...",
+    "critical_tokens": [
+      "2999"
+    ],
+    "notes": "Tests em-dash, hyphenated English parenthetical, and interrobang in Bengali."
+  },
+  {
+    "id": "bn_noun_01",
+    "language_code": "bn-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "codemix",
+    "text": "Howrah থেকে New Jalpaiguri যাওয়ার জন্য IRCTC অ্যাপে Aadhaar এবং FASTag তথ্য যোগ করুন।",
+    "critical_tokens": [
+      "Howrah",
+      "IRCTC",
+      "Aadhaar",
+      "FASTag"
+    ],
+    "notes": "Tests West Bengal railway proper nouns with IRCTC, Aadhaar, and FASTag."
+  },
+  {
+    "id": "en_curr_01",
+    "language_code": "en-IN",
+    "category": "currency_indian_numbering",
+    "stt_mode": "verbatim",
+    "text": "Your NEFT settlement of ₹12,45,890.50 against a ₹6.25 Cr facility carries a -0.35% rebate.",
+    "critical_tokens": [
+      "NEFT",
+      "1245890.50",
+      "6.25",
+      "0.35"
+    ],
+    "notes": "Tests Indian lakh/crore reading in en-IN rather than Western million-style misreading."
+  },
+  {
+    "id": "en_code_01",
+    "language_code": "en-IN",
+    "category": "alphanumeric_codes",
+    "stt_mode": "verbatim",
+    "text": "Confirm IFSC KKBK0000422, GSTIN 29AAECS1234F1Z5, and UPI handle founder.26@okicici using OTP 904118.",
+    "critical_tokens": [
+      "IFSC",
+      "KKBK0000422",
+      "GSTIN",
+      "29AAECS1234F1Z5",
+      "UPI",
+      "OTP",
+      "904118"
+    ],
+    "notes": "Dense multi-code stress test combining IFSC, 15-char GSTIN, UPI ID, and OTP."
+  },
+  {
+    "id": "en_date_01",
+    "language_code": "en-IN",
+    "category": "phone_and_dates",
+    "stt_mode": "verbatim",
+    "text": "Dispatch is scheduled for 04/07/2026 at 08:05 IST; call +91-80-4123-9876 or 1800-103-1906.",
+    "critical_tokens": [
+      "04",
+      "07",
+      "2026",
+      "08",
+      "05",
+      "4123",
+      "9876",
+      "1800",
+      "103",
+      "1906"
+    ],
+    "notes": "Tests DD/MM/YYYY date ambiguity, Bengaluru landline STD code (+91-80), and toll-free."
+  },
+  {
+    "id": "en_mix_01",
+    "language_code": "en-IN",
+    "category": "mid_clause_codemix",
+    "stt_mode": "codemix",
+    "text": "Bhai, the UPI autopay mandate threw a 429 rate-limit error right after KYC—ek baar retry karo.",
+    "critical_tokens": [
+      "UPI",
+      "429",
+      "KYC"
+    ],
+    "notes": "Tests Romanized Hinglish mixed into en-IN with HTTP status code 429."
+  },
+  {
+    "id": "en_abbr_01",
+    "language_code": "en-IN",
+    "category": "abbreviations_and_units",
+    "stt_mode": "verbatim",
+    "text": "Under Sec. 80D for FY26, Dr. Iyer at St. Marks Rd., PIN 560001 billed Rs. 4,500 for HbA1c 6.4%.",
+    "critical_tokens": [
+      "80D",
+      "FY26",
+      "PIN",
+      "560001",
+      "4500",
+      "6.4"
+    ],
+    "notes": "Tests dense abbreviation disambiguation (Sec., FY26, Dr., St., Rd., PIN, Rs., HbA1c)."
+  },
+  {
+    "id": "en_pros_01",
+    "language_code": "en-IN",
+    "category": "prosody_and_punctuation",
+    "stt_mode": "verbatim",
+    "text": "Wait—you transferred ₹75,000 (without checking the IFSC?!) to an unverified handle... hold on!",
+    "critical_tokens": [
+      "75000",
+      "IFSC"
+    ],
+    "notes": "Tests nested punctuation inside parentheses, em-dash break, and trailing ellipsis."
+  },
+  {
+    "id": "en_noun_01",
+    "language_code": "en-IN",
+    "category": "proper_nouns_and_schemes",
+    "stt_mode": "verbatim",
+    "text": "File the NCLT affidavit via DigiLocker, link Aadhaar eSign, and verify Chhatrapati Shivaji Terminus routing.",
+    "critical_tokens": [
+      "NCLT",
+      "DigiLocker",
+      "Aadhaar"
+    ],
+    "notes": "Tests Indian legal/infrastructure acronyms and multi-syllable Indian proper nouns."
+  }
+]
