@@ -1,1 +1,341 @@
-
+{
+  "model_label": "Sarvam's latest TTS model",
+  "generated_at_utc": "2026-12-26T14:06:20.991358+00:00",
+  "run_phase": "Pilot Audit (6 Indian Languages · Currency & Indian Numbering)",
+  "next_phase": "Full 42-case + 11-language audit scheduled for Day 3",
+  "totals": {
+    "cases": 6,
+    "languages": 6,
+    "api_errors": 0,
+    "raw_v1_passed": 1,
+    "raw_v1_flagged": 5,
+    "semantic_verified_pass": 6,
+    "paise_quirks_found": 3
+  },
+  "latency_ms": {
+    "tts_p50": 2212.7,
+    "tts_p95": 3918.9,
+    "stt_p50": 1509.6,
+    "prism_p50": 284.4,
+    "tts_mean": 2866.1
+  },
+  "cases": [
+    {
+      "id": "hi_curr_01",
+      "language_code": "hi-IN",
+      "category": "currency_indian_numbering",
+      "stt_mode": "codemix",
+      "expected_text": "आपका ₹1,25,000.50 का NEFT transfer और ₹4.75 Cr की limit पर -0.25% fee लागू होगी।",
+      "transcript": "आपका एक लाख पच्चीस हज़ार दशमलव पाँच रुपये का NEFT transfer और चार दशमलव सात पाँच करोड़ रुपये की limit पर -0.25% fee लागू होगी।",
+      "audio_src": "audio/hi_curr_01.wav",
+      "duration_sec": 13.12,
+      "sample_rate": 16000,
+      "rms_normalized": 0.16664,
+      "chars_per_sec": 6.1,
+      "latency_ms": {
+        "tts": 3918.9,
+        "stt": 1539.4,
+        "prism": 280.0
+      },
+      "deterministic_checks": {
+        "expected_numbers": [
+          "125000.50",
+          "4.75",
+          "0.25"
+        ],
+        "missing_numbers": [
+          "125000.50",
+          "4.75"
+        ],
+        "expected_codes": [
+          "NEFT"
+        ],
+        "spaced_code_matches": [],
+        "missing_codes": [],
+        "missing_critical_tokens": [
+          "125000.50",
+          "4.75"
+        ],
+        "char_similarity": 0.598,
+        "all_critical_tokens_preserved": false
+      },
+      "prism": {
+        "is_accurate_prob": 0.8533,
+        "failure_category": "digit_corruption",
+        "failure_category_prob": 0.8654,
+        "severity_score": 2.744,
+        "severity_label": "major"
+      },
+      "raw_v1_passed": false,
+      "semantic_accurate": true,
+      "paise_quirk": true,
+      "trailing_zero_fp": false,
+      "spelled_word_fp": true,
+      "finding_tag": "Paise Phrasing Quirk",
+      "audit_note": "Indian lakhs/crore grouping nailed! Read '.50' literally as 'दशमलव पाँच रुपये' instead of 'पचास पैसे'."
+    },
+    {
+      "id": "te_curr_01",
+      "language_code": "te-IN",
+      "category": "currency_indian_numbering",
+      "stt_mode": "codemix",
+      "expected_text": "మీ ఖాతాలో ₹2,45,600.75 జమ అయింది, మరియు ₹1.50 Cr రుణంపై 8.35% వడ్డీ వర్తిస్తుంది.",
+      "transcript": "మీ ఖాతాలో 2,45,600.75 rupees జమ అయింది, మరియు 1.5 crore rupees రుణంపై 8.35% వడ్డీ వర్తిస్తుంది.",
+      "audio_src": "audio/te_curr_01.wav",
+      "duration_sec": 14.4,
+      "sample_rate": 16000,
+      "rms_normalized": 0.17026,
+      "chars_per_sec": 5.62,
+      "latency_ms": {
+        "tts": 3732.1,
+        "stt": 1589.9,
+        "prism": 283.0
+      },
+      "deterministic_checks": {
+        "expected_numbers": [
+          "245600.75",
+          "1.50",
+          "8.35"
+        ],
+        "missing_numbers": [
+          "1.50"
+        ],
+        "expected_codes": [],
+        "spaced_code_matches": [],
+        "missing_codes": [],
+        "missing_critical_tokens": [
+          "1.50"
+        ],
+        "char_similarity": 0.8837,
+        "all_critical_tokens_preserved": false
+      },
+      "prism": {
+        "is_accurate_prob": 0.3481,
+        "failure_category": "digit_corruption",
+        "failure_category_prob": 0.7869,
+        "severity_score": 2.027,
+        "severity_label": "moderate"
+      },
+      "raw_v1_passed": false,
+      "semantic_accurate": true,
+      "paise_quirk": false,
+      "trailing_zero_fp": true,
+      "spelled_word_fp": false,
+      "finding_tag": "Grader FP: Trailing Zero",
+      "audit_note": "Spoke accurately ('1.5 crore rupees'). Raw v1 regex flagged '1.50' vs '1.5' (trailing zero)."
+    },
+    {
+      "id": "ta_curr_01",
+      "language_code": "ta-IN",
+      "category": "currency_indian_numbering",
+      "stt_mode": "codemix",
+      "expected_text": "உங்கள் ₹3,10,500.25 RTGS பரிமாற்றம் முடிந்தது; ஆண்டு வட்டி 7.15% ஆகும்.",
+      "transcript": "உங்கள் ₹3,10,500.25 RTGS பரிமாற்றம் முடிந்தது. ஆண்டு வட்டி 7.15% ஆகும்.",
+      "audio_src": "audio/ta_curr_01.wav",
+      "duration_sec": 13.12,
+      "sample_rate": 16000,
+      "rms_normalized": 0.18771,
+      "chars_per_sec": 5.41,
+      "latency_ms": {
+        "tts": 3416.8,
+        "stt": 1523.3,
+        "prism": 310.2
+      },
+      "deterministic_checks": {
+        "expected_numbers": [
+          "310500.25",
+          "7.15"
+        ],
+        "missing_numbers": [],
+        "expected_codes": [
+          "RTGS"
+        ],
+        "spaced_code_matches": [],
+        "missing_codes": [],
+        "missing_critical_tokens": [],
+        "char_similarity": 0.9855,
+        "all_critical_tokens_preserved": true
+      },
+      "prism": {
+        "is_accurate_prob": 0.9558,
+        "failure_category": "none",
+        "failure_category_prob": 0.922,
+        "severity_score": 0.175,
+        "severity_label": "none"
+      },
+      "raw_v1_passed": true,
+      "semantic_accurate": true,
+      "paise_quirk": false,
+      "trailing_zero_fp": false,
+      "spelled_word_fp": false,
+      "finding_tag": "Exact Match",
+      "audit_note": "Exact token match across currency, acronym, and percentage."
+    },
+    {
+      "id": "kn_curr_01",
+      "language_code": "kn-IN",
+      "category": "currency_indian_numbering",
+      "stt_mode": "codemix",
+      "expected_text": "ನಿಮ್ಮ ₹5,75,000.00 FD ಮೆಚ್ಯೂರಿಟಿ ಆಗಿದೆ ಮತ್ತು ₹2.25 Cr ಪಾಲಿಸಿಗೆ 0.50% ಬೋನಸ್ ಇದೆ.",
+      "transcript": "ನಿಮ್ಮ 5,75,000 rupees FD maturity ಆಗಿದೆ ಮತ್ತು 2.25 crore rupees policy-ಗೆ 0.5% bonus ಇದೆ.",
+      "audio_src": "audio/kn_curr_01.wav",
+      "duration_sec": 12.48,
+      "sample_rate": 16000,
+      "rms_normalized": 0.16818,
+      "chars_per_sec": 6.33,
+      "latency_ms": {
+        "tts": 1723.1,
+        "stt": 1233.4,
+        "prism": 286.9
+      },
+      "deterministic_checks": {
+        "expected_numbers": [
+          "575000.00",
+          "2.25",
+          "0.50"
+        ],
+        "missing_numbers": [
+          "575000.00",
+          "0.50"
+        ],
+        "expected_codes": [
+          "FD"
+        ],
+        "spaced_code_matches": [],
+        "missing_codes": [],
+        "missing_critical_tokens": [
+          "575000.00",
+          "0.50"
+        ],
+        "char_similarity": 0.6098,
+        "all_critical_tokens_preserved": false
+      },
+      "prism": {
+        "is_accurate_prob": 0.4353,
+        "failure_category": "digit_corruption",
+        "failure_category_prob": 0.7642,
+        "severity_score": 2.266,
+        "severity_label": "moderate"
+      },
+      "raw_v1_passed": false,
+      "semantic_accurate": true,
+      "paise_quirk": false,
+      "trailing_zero_fp": true,
+      "spelled_word_fp": false,
+      "finding_tag": "Grader FP: Trailing Zero",
+      "audit_note": "Spoke accurately ('5,75,000 rupees', '0.5%'). Raw v1 regex flagged '.00' and '0.50' trailing zeros."
+    },
+    {
+      "id": "bn_curr_01",
+      "language_code": "bn-IN",
+      "category": "currency_indian_numbering",
+      "stt_mode": "codemix",
+      "expected_text": "আপনার ₹1,85,400.50 IMPS পেমেন্ট সফল হয়েছে এবং ₹3.20 Cr লেনদেনে 0.15% চার্জ প্রযোজ্য।",
+      "transcript": "আপনার ₹1,85,400.5 IMPS payment সফল হয়েছে এবং ₹3.2 crore লেনদেনে 0.15% charge প্রযোজ্য।",
+      "audio_src": "audio/bn_curr_01.wav",
+      "duration_sec": 14.8,
+      "sample_rate": 16000,
+      "rms_normalized": 0.15665,
+      "chars_per_sec": 5.74,
+      "latency_ms": {
+        "tts": 2192.9,
+        "stt": 1509.6,
+        "prism": 284.4
+      },
+      "deterministic_checks": {
+        "expected_numbers": [
+          "185400.50",
+          "3.20",
+          "0.15"
+        ],
+        "missing_numbers": [
+          "185400.50",
+          "3.20"
+        ],
+        "expected_codes": [
+          "IMPS"
+        ],
+        "spaced_code_matches": [],
+        "missing_codes": [],
+        "missing_critical_tokens": [
+          "185400.50",
+          "3.20"
+        ],
+        "char_similarity": 0.8214,
+        "all_critical_tokens_preserved": false
+      },
+      "prism": {
+        "is_accurate_prob": 0.17,
+        "failure_category": "digit_corruption",
+        "failure_category_prob": 0.8791,
+        "severity_score": 1.981,
+        "severity_label": "moderate"
+      },
+      "raw_v1_passed": false,
+      "semantic_accurate": true,
+      "paise_quirk": true,
+      "trailing_zero_fp": true,
+      "spelled_word_fp": false,
+      "finding_tag": "Paise Phrasing Quirk",
+      "audit_note": "Value accurate ('1,85,400.5', '3.2 crore'), but .50 read as '.5' instead of natural '50 paise'."
+    },
+    {
+      "id": "en_curr_01",
+      "language_code": "en-IN",
+      "category": "currency_indian_numbering",
+      "stt_mode": "verbatim",
+      "expected_text": "Your NEFT settlement of ₹12,45,890.50 against a ₹6.25 Cr facility carries a -0.35% rebate.",
+      "transcript": "Your N E F T settlement of twelve lakh forty five thousand eight hundred and ninety point five rupees against a six point two five crore rupees facility carries a minus zero point three five percent rebate",
+      "audio_src": "audio/en_curr_01.wav",
+      "duration_sec": 15.76,
+      "sample_rate": 16000,
+      "rms_normalized": 0.1524,
+      "chars_per_sec": 5.71,
+      "latency_ms": {
+        "tts": 2212.7,
+        "stt": 1508.0,
+        "prism": 859.4
+      },
+      "deterministic_checks": {
+        "expected_numbers": [
+          "1245890.50",
+          "6.25",
+          "0.35"
+        ],
+        "missing_numbers": [
+          "1245890.50",
+          "6.25",
+          "0.35"
+        ],
+        "expected_codes": [
+          "NEFT"
+        ],
+        "spaced_code_matches": [
+          "NEFT"
+        ],
+        "missing_codes": [],
+        "missing_critical_tokens": [
+          "1245890.50",
+          "6.25",
+          "0.35"
+        ],
+        "char_similarity": 0.2048,
+        "all_critical_tokens_preserved": false
+      },
+      "prism": {
+        "is_accurate_prob": 0.8733,
+        "failure_category": "none",
+        "failure_category_prob": 0.4465,
+        "severity_score": 1.607,
+        "severity_label": "moderate"
+      },
+      "raw_v1_passed": false,
+      "semantic_accurate": true,
+      "paise_quirk": true,
+      "trailing_zero_fp": false,
+      "spelled_word_fp": true,
+      "finding_tag": "Paise Phrasing Quirk",
+      "audit_note": "Read ₹12,45,890.50 as Indian 'twelve lakh...' (not millions!), and '.50' as 'point five rupees'."
+    }
+  ]
+}
