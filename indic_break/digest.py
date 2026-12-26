@@ -148,7 +148,8 @@ async def generate_findings_markdown(
         content = resp.choices[0].message.content
         if isinstance(content, str) and content.strip():
             return content.strip() + "\n\n---\n\n" + baseline_md, llm_model
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[digest] {llm_model} unavailable ({type(exc).__name__}: {exc}); using deterministic report.", flush=True)
+        return baseline_md, f"deterministic (fallback:{type(exc).__name__})"
 
     return baseline_md, "deterministic"
