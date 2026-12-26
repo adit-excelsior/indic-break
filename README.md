@@ -32,11 +32,13 @@ Built for the Sarvam AI Year-End Hackathon (**Beta Testers** track), Indic-Break
 | `od-IN` | Odia | Odia (`୦-୯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
 | `en-IN` | Indian English | ASCII (`0-9`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
 
-## Key Findings (Live Pilot Audit)
+## Key Findings (Live 11-Language Pilot Audit)
 
-* **Indian lakh/crore grouping works:** `₹12,45,890.50` was spoken as *"twelve lakh forty five thousand..."* (never Western millions), with `0` API errors and `0` audio truncations across the 6-language pilot (`TTS p50: 2,213 ms`, `Saaras v4 p50: 1,510 ms`, `Sarvam Prism p50: 284 ms`).
-* **`.50` paise phrasing quirk caught:** In Hindi, Bengali, and Indian English, trailing `.50` currency values were read literally (*"point five rupees"* / *"दशमलव पाँच रुपये"*) rather than *"fifty paise"*.
-* **Day-3 grader fixes:** Upgraded raw string checks to `Decimal`-equivalent matching (`1.50 == 1.5`), spelled-out prose detection (deferred to semantic grading), a dedicated `paise_quirk` naturalness tracker, and **unanchored** Sarvam Prism judging (regex diffs are no longer fed into `prism_state`).
+See full reproducible report in [`FINDINGS.md`](FINDINGS.md).
+
+* **All 11 official codes live (`0` API errors):** Completed `hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `gu-IN`, `pa-IN`, `od-IN`, and `en-IN` with `0` silence or truncation anomalies (`TTS p50: 2,028 ms`, `Saaras v4 p50: 1,462 ms`, `Mayura p50: 1,176 ms`, `Sarvam Prism p50: 283 ms`). Automated score: **10 / 11 (90.9%)**; verified audio accuracy: **11 / 11**.
+* **Systematic `.50` paise phrasing quirk (8 / 8 `.50` prompts):** Every `.50` prompt (`hi`, `bn`, `en`, `ml`, `mr`, `gu`, `pa`, `od`) spoke `.50` literally (*"point five rupees"*, *"दशमलव पाँच रुपये"*, *"दशांश पाच rupees"*) rather than *"fifty paise"*. Prism's `naturalness_quirk` probability separated `.50` (`0.39–0.63`) from non-`.50` (`0.05–0.11`) prompts cleanly.
+* **Cross-product discovery (`mayura:v1` -> `sarvam-prism`):** In `hi_curr_01` and `mr_curr_01`, Mayura corrupted spelled-out Indic decimals/percentages (`₹1,25,000.50` -> `Rs.1,25,05.00`, `-0.25%` -> `Rs.0.025%`, Marathi `0.30%` -> *"zero point eighty crore rupees"*), poisoning Prism's `hi_curr_01` verdict. Mayura is now decoupled from `prism_state` and kept strictly for UI review.
 
 ## Project Structure
 
