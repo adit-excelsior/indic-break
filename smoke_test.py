@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 import base64
-import io
 import json
 import os
-import re
 import sys
 import time
-import wave
 from pathlib import Path
 
 from dotenv import load_dotenv
 from sarvamai import SarvamAI
 from sarvamai.core.api_error import ApiError
+
+from indic_break.checks import analyze_wav_audio, run_deterministic_checks
 
 
 def require_env(name: str) -> str:
@@ -23,36 +22,6 @@ def require_env(name: str) -> str:
             "Copy .env.example to .env and fill in your values."
         )
     return value
-
-
-def wav_duration_seconds(wav_bytes: bytes) -> float:
-    with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
-        frames = wf.getnframes()
-        rate = wf.getframerate()
-        return round(frames / float(rate), 3) if rate else 0.0
-
-
-def run_deterministic_checks(expected: str, transcript: str) -> dict:
-    # Normalize commas inside Indian-formatted numbers (e.g. 1,25,000.50 -> 125000.50)
-    norm_expected = re.sub(r"(?<=\d),(?=\d)", "", expected)
-    norm_transcript = re.sub(r"(?<=\d),(?=\d)", "", transcript)
-
-    expected_numbers = re.findall(r"\d+(?:\.\d+)?", norm_expected)
-    transcript_numbers = re.findall(r"\d+(?:\.\d+)?", norm_transcript)
-    missing_numbers = [n for n in expected_numbers if n not in transcript_numbers]
-
-    # Track uppercase acronyms & alphanumeric codes (e.g. NEFT, IFSC, HDFC0004812, UPI)
-    expected_codes = re.findall(r"\b[A-Z]{2,}[A-Z0-9]*\b", expected)
-    transcript_upper = transcript.upper()
-    missing_codes = [c for c in expected_codes if c not in transcript_upper]
-
-    return {
-        "expected_numbers": expected_numbers,
-        "missing_numbers": missing_numbers,
-        "expected_codes": expected_codes,
-        "missing_codes": missing_codes,
-        "all_critical_tokens_preserved": not missing_numbers and not missing_codes,
-    }
 
 
 def main() -> None:
@@ -92,7 +61,7 @@ def main() -> None:
         wav_bytes = base64.b64decode(tts_resp.audios[0])
         audio_path = artifacts_dir / "smoke_test.wav"
         audio_path.write_bytes(wav_bytes)
-        duration_sec = wav_duration_seconds(wav_bytes)
+        audio_metrics = analyze_wav_audio(wav_bytes, prompt_text)
 
         # 2. Round-trip transcribe with Saaras v4
         t1 = time.perf_counter()
@@ -107,14 +76,18 @@ def main() -> None:
         transcript = stt_resp.transcript
 
         # 3. Deterministic checks
-        det_checks = run_deterministic_checks(prompt_text, transcript)
+        det_checks = run_deterministic_checks(
+            prompt_text,
+            transcript,
+            critical_tokens=["125000.50", "NEFT", "IFSC", "HDFC0004812", "UPI"],
+        )
 
         # 4. Calibrated failure grading with Sarvam Prism
         prism_state = {
             "language_code": language_code,
             "expected_text": prompt_text,
             "round_trip_transcript": transcript,
-            "audio_duration_sec": duration_sec,
+            "audio_metrics": audio_metrics,
             "deterministic_checks": det_checks,
         }
         t2 = time.perf_counter()
@@ -158,13 +131,12 @@ def main() -> None:
     ans_cat = prism_resp.answers["failure_category"]
     ans_sev = prism_resp.answers["severity"]
 
-    # Never log SARVAM_TTS_MODEL verbatim so artifacts stay safe to share
     result = {
         "model_label": "Sarvam's latest TTS model",
         "language_code": language_code,
         "expected_text": prompt_text,
         "transcript": transcript,
-        "audio_duration_sec": duration_sec,
+        "audio_metrics": audio_metrics,
         "latency_ms": {
             "tts": tts_latency_ms,
             "stt": stt_latency_ms,
