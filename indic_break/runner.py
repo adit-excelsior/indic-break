@@ -331,8 +331,8 @@ async def evaluate_case(
                     "rate_anomaly": audio_metrics["rate_anomaly"],
                 },
             }
-            if en_bt and case["language_code"] != "en-IN":
-                prism_state["english_back_translation"] = en_bt
+            # Keep Mayura back-translation strictly for UI/human review; do NOT pass it
+            # into Prism because Mayura can corrupt spelled-out Indic decimals/percentages.
 
             t2 = time.perf_counter()
             prism_resp = await client.decisions.create(
