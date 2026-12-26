@@ -85,6 +85,11 @@ class TestDay3DeterministicChecks(unittest.TestCase):
         # Ensure '1.5 crore' and '0.5%' do NOT false-trigger paise quirk
         non_paise = detect_paise_phrasing_quirk("₹2,45,600.75 మరియు ₹1.50 Cr 0.50%", "2,45,600.75 rupees 1.5 crore 0.5%")
         self.assertFalse(non_paise["detected"])
+        mr_quirk = detect_paise_phrasing_quirk(
+            "तुमचा ₹3,40,750.50 चा IMPS",
+            "तुमचा तीन लाख चाळीस हजार सातशे पन्नास दशांश पाच rupees चा IMPS",
+        )
+        self.assertTrue(mr_quirk["detected"])
 
     def test_detects_real_missing_digit_and_ifsc(self) -> None:
         res = run_deterministic_checks(
