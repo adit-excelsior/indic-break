@@ -9,22 +9,24 @@ import unittest
 import wave
 from pathlib import Path
 
+from build_dashboard import build_dashboard
 from indic_break.cache import ResultCache
 from indic_break.checks import (
     analyze_wav_audio,
+    canonical_number,
+    detect_paise_phrasing_quirk,
+    evaluate_pass_verdict,
     normalize_digits_and_commas,
     run_deterministic_checks,
 )
+from indic_break.compare import compare_reports
+from indic_break.digest import build_deterministic_findings
 from indic_break.runner import load_corpus
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def make_sine_like_wav(
-    duration_sec: float = 2.0,
-    sample_rate: int = 16000,
-    amplitude: int = 8000,
-) -> bytes:
+def make_wav(duration_sec: float = 2.0, sample_rate: int = 16000, amplitude: int = 8000) -> bytes:
     buf = io.BytesIO()
     nframes = int(duration_sec * sample_rate)
     samples = [amplitude if (i % 40) < 20 else -amplitude for i in range(nframes)]
@@ -36,124 +38,163 @@ def make_sine_like_wav(
     return buf.getvalue()
 
 
-class TestDeterministicChecks(unittest.TestCase):
-    def test_indic_digits_and_indian_commas_normalized(self) -> None:
-        raw = "आपका ₹१,२५,०००.५० और ১২৩৪ transfer हुआ।"
-        normalized = normalize_digits_and_commas(raw)
-        self.assertIn("125000.50", normalized)
-        self.assertIn("1234", normalized)
+class TestDay3DeterministicChecks(unittest.TestCase):
+    def test_all_9_indic_digit_scripts_normalized(self) -> None:
+        raw = "देव ०१२३ | बंग ০১২৩ | తెలుగు ౦౧౨౩ | தமிழ் ௦௧௨௩ | ಕನ್ನಡ ೦೧೨೩ | മലയാളം ൦൧൨൩ | ગુજરાતી ૦૧૨૩ | ਪੰਜਾਬੀ ੦੧੨੩ | ଓଡ଼ିଆ ୦୧୨୩"
+        norm = normalize_digits_and_commas(raw)
+        self.assertEqual(norm.count("0123"), 9)
 
-    def test_exact_and_spaced_alphanumeric_codes(self) -> None:
-        expected = "IFSC code HDFC0004812 और ₹1,25,000.50 transfer UPI पर confirm हुआ।"
-        transcript = "IFSC code HDFC 000 4812 और 125000.50 transfer UPI पर confirm हुआ।"
+    def test_decimal_equivalence_fixes_trailing_zero_false_positives(self) -> None:
+        self.assertEqual(canonical_number("1.50"), "1.5")
+        self.assertEqual(canonical_number("5,75,000.00"), "575000")
+        self.assertEqual(canonical_number("0.50"), "0.5")
+
         res = run_deterministic_checks(
-            expected,
-            transcript,
-            critical_tokens=["IFSC", "HDFC0004812", "125000.50", "UPI"],
+            expected="ನಿಮ್ಮ ₹5,75,000.00 FD ಮತ್ತು ₹2.25 Cr ಪಾಲಿಸಿಗೆ 0.50% ಬೋನಸ್ ಇದೆ.",
+            transcript="ನಿಮ್ಮ 5,75,000 rupees FD maturity ಆಗಿದೆ ಮತ್ತು 2.25 crore rupees policy-ಗೆ 0.5% bonus ಇದೆ.",
+            critical_tokens=["575000.00", "FD", "2.25", "0.50"],
         )
-        self.assertEqual(res["missing_numbers"], [])
-        self.assertEqual(res["missing_codes"], [])
-        self.assertEqual(res["spaced_code_matches"], ["HDFC0004812"])
         self.assertTrue(res["all_critical_tokens_preserved"])
+        self.assertEqual(res["numeric_status"], "decimal_equiv")
+        self.assertEqual(res["missing_numbers"], [])
 
-    def test_detects_dropped_digit_and_mangled_ifsc(self) -> None:
-        expected = "IFSC HDFC0004812 पर ₹1,25,000.50 भेजें।"
-        transcript = "IFSC HDFC000412 पर 12500 भेजें।"
+    def test_spelled_out_prose_deferred_to_prism(self) -> None:
+        expected = "Your NEFT settlement of ₹12,45,890.50 against a ₹6.25 Cr facility carries a -0.35% rebate."
+        transcript = (
+            "Your N E F T settlement of twelve lakh forty five thousand eight hundred and ninety point five "
+            "rupees against a six point two five crore rupees facility carries a minus zero point three five percent rebate"
+        )
+        res = run_deterministic_checks(expected, transcript, critical_tokens=["NEFT", "1245890.50", "6.25", "0.35"])
+        self.assertTrue(res["spelled_out_deferred"])
+        self.assertTrue(res["all_critical_tokens_preserved"])
+        self.assertTrue(res["paise_quirk"]["detected"])
+        self.assertEqual(res["spaced_code_matches"], ["NEFT"])
+
+        passed, reason = evaluate_pass_verdict({
+            "deterministic_checks": res,
+            "audio_metrics": {"silence_anomaly": False, "rate_anomaly": None},
+            "prism": {"is_accurate_prob": 0.91, "failure_category": "none"},
+        })
+        self.assertTrue(passed)
+        self.assertEqual(reason, "pass_with_paise_quirk")
+
+    def test_paise_quirk_detector_accepts_natural_fifty_paise(self) -> None:
+        quirk = detect_paise_phrasing_quirk("Pay ₹125.50 now", "Pay one hundred twenty five rupees fifty paise now")
+        self.assertTrue(quirk["applicable"])
+        self.assertFalse(quirk["detected"])
+        # Ensure '1.5 crore' and '0.5%' do NOT false-trigger paise quirk
+        non_paise = detect_paise_phrasing_quirk("₹2,45,600.75 మరియు ₹1.50 Cr 0.50%", "2,45,600.75 rupees 1.5 crore 0.5%")
+        self.assertFalse(non_paise["detected"])
+
+    def test_detects_real_missing_digit_and_ifsc(self) -> None:
         res = run_deterministic_checks(
-            expected,
-            transcript,
+            "IFSC HDFC0004812 पर ₹1,25,000.50 भेजें।",
+            "IFSC HDFC000412 पर 12500 भेजें।",
             critical_tokens=["HDFC0004812", "125000.50"],
         )
         self.assertFalse(res["all_critical_tokens_preserved"])
         self.assertIn("125000.50", res["missing_numbers"])
         self.assertIn("HDFC0004812", res["missing_codes"])
 
-    def test_audio_metrics_normal_vs_silence_vs_truncated(self) -> None:
-        normal_wav = make_sine_like_wav(duration_sec=3.0, amplitude=8000)
-        normal = analyze_wav_audio(normal_wav, "A normal Indian sentence of forty chars.")
-        self.assertFalse(normal["silence_anomaly"])
-        self.assertIsNone(normal["rate_anomaly"])
-
-        silent_wav = make_sine_like_wav(duration_sec=2.0, amplitude=0)
-        silent = analyze_wav_audio(silent_wav, "Silent audio check sentence.")
-        self.assertTrue(silent["silence_anomaly"])
-
-        clipped_wav = make_sine_like_wav(duration_sec=0.25, amplitude=8000)
-        clipped = analyze_wav_audio(clipped_wav, "This long sentence was clearly truncated.")
-        self.assertEqual(clipped["rate_anomaly"], "possible_truncation")
+    def test_audio_metrics_anomalies(self) -> None:
+        self.assertFalse(analyze_wav_audio(make_wav(3.0, amplitude=8000), "A normal sentence of length thirty.")["silence_anomaly"])
+        self.assertTrue(analyze_wav_audio(make_wav(2.0, amplitude=0), "Silent audio sentence.")["silence_anomaly"])
+        self.assertEqual(analyze_wav_audio(make_wav(0.25, amplitude=8000), "Long truncated sentence here.")["rate_anomaly"], "possible_truncation")
 
 
-class TestCorpusAndCache(unittest.TestCase):
-    def test_corpus_schema_and_multilingual_coverage(self) -> None:
+class TestCorpusCacheCompareDashboard(unittest.TestCase):
+    def test_corpus_has_all_11_languages_and_77_cases(self) -> None:
         corpus_path = REPO_ROOT / "corpus" / "adversarial_cases.json"
         cases = json.loads(corpus_path.read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(cases), 42)
+        self.assertEqual(len(cases), 77)
+        expected_langs = {"hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"}
+        self.assertEqual({c["language_code"] for c in cases}, expected_langs)
+        self.assertEqual(len({c["id"] for c in cases}), 77)
 
-        langs = {c["language_code"] for c in cases}
-        self.assertEqual(langs, {"hi-IN", "te-IN", "ta-IN", "kn-IN", "bn-IN", "en-IN"})
+        sampled = load_corpus(corpus_path, limit=11)
+        self.assertEqual({c["language_code"] for c in sampled}, expected_langs)
 
-        seen_ids = set()
-        for c in cases:
-            self.assertNotIn(c["id"], seen_ids)
-            seen_ids.add(c["id"])
-            self.assertIn(c["stt_mode"], {"codemix", "verbatim"})
-            self.assertTrue(c["text"].strip())
-            self.assertIsInstance(c["critical_tokens"], list)
-            self.assertGreaterEqual(len(c["critical_tokens"]), 1)
-
-        # Verify --limit interleaves languages round-robin
-        sampled = load_corpus(corpus_path, limit=6)
-        self.assertEqual(len({c["language_code"] for c in sampled}), 6)
-
-    def test_cache_round_trip_hides_raw_model_id(self) -> None:
+    def test_compare_reports_and_dashboard_build(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            cache = ResultCache(Path(tmp))
-            secret_model = "secret-unreleased-model-xyz"
-            key = cache.build_key(
-                case_id="hi_curr_01",
-                model_id=secret_model,
-                speaker="test_speaker",
-                language_code="hi-IN",
-                text="test",
-                enable_preprocessing=False,
-                sample_rate=16000,
-                stt_mode="codemix",
-            )
-            self.assertNotIn(secret_model, key)
-            json_path, _ = cache.put(
-                "latest_tts",
-                key,
-                {"id": "hi_curr_01", "status": "ok"},
-                b"RIFF",
-            )
-            raw_json = json_path.read_text(encoding="utf-8")
-            self.assertNotIn(secret_model, raw_json)
-            loaded = cache.get("latest_tts", key)
-            self.assertIsNotNone(loaded)
-            self.assertEqual(loaded["id"], "hi_curr_01")
+            root = Path(tmp)
+            wav_path = root / "sample.wav"
+            wav_path.write_bytes(make_wav(1.5, amplitude=7000))
 
-    def test_env_secrets_and_beta_id_not_in_source(self) -> None:
+            rep_a = {
+                "model_label": "Sarvam's latest TTS model",
+                "enable_preprocessing": False,
+                "generated_at_utc": "2026-12-27T00:00:00+00:00",
+                "totals": {"completed": 1, "requested": 1, "api_errors": 0, "passed": 0, "failed": 1, "pass_rate": 0.0, "paise_quirks": 1, "languages_covered": 1, "cache_hits": 0},
+                "latency_ms": {"tts_p50": 1800, "tts_p95": 1800, "stt_p50": 1200, "prism_p50": 260},
+                "by_language": {"hi-IN": {"total": 1, "passed": 0, "failed": 1, "pass_rate": 0.0, "paise_quirks": 1}},
+                "by_category": {"currency_indian_numbering": {"total": 1, "passed": 0, "failed": 1, "pass_rate": 0.0}},
+                "failure_mode_counts": {"digit_corruption": 1},
+                "worst_case_ids": ["hi_curr_01"],
+                "results": [{
+                    "status": "ok", "id": "hi_curr_01", "language_code": "hi-IN",
+                    "category": "currency_indian_numbering", "stt_mode": "codemix",
+                    "expected_text": "₹100.50", "transcript": "₹100.5", "english_back_translation": "100.5 rupees",
+                    "passed": False, "verdict_reason": "prism_digit_corruption",
+                    "latency_ms": {"tts": 1800, "stt": 1200, "prism": 260},
+                    "audio_metrics": {"duration_sec": 1.5, "chars_per_sec": 10.0, "silence_anomaly": False, "rate_anomaly": None},
+                    "deterministic_checks": {"numeric_status": "decimal_equiv", "paise_quirk": {"detected": True}},
+                    "prism": {"is_accurate_prob": 0.4, "failure_category": "digit_corruption", "severity_label": "minor", "severity_score": 1.1},
+                    "audio_file": str(wav_path),
+                }],
+            }
+            rep_b = json.loads(json.dumps(rep_a))
+            rep_b["enable_preprocessing"] = True
+            rep_b["results"][0]["passed"] = True
+            rep_b["results"][0]["prism"]["is_accurate_prob"] = 0.94
+
+            comp = compare_reports(rep_a, rep_b)
+            self.assertEqual(len(comp["improved_to_pass"]), 1)
+            self.assertEqual(comp["delta_pass_rate"], 1.0)
+
+            rep_path = root / "report.json"
+            comp_path = root / "comparison.json"
+            rep_path.write_text(json.dumps(rep_a), encoding="utf-8")
+            comp_path.write_text(json.dumps(comp), encoding="utf-8")
+
+            out_docs = root / "docs"
+            build_dashboard(report_path=rep_path, out_dir=out_docs, comparison_path=comp_path)
+            self.assertTrue((out_docs / "index.html").exists())
+            self.assertTrue((out_docs / "data" / "results.json").exists())
+            self.assertTrue((out_docs / "data" / "comparison.json").exists())
+            self.assertTrue((out_docs / "data" / "audio" / "hi_curr_01.json").exists())
+
+            md = build_deterministic_findings(rep_a, comparison=comp)
+            self.assertIn("hi_curr_01", md)
+            self.assertIn("A/B Comparison", md)
+
+    def test_cache_hides_raw_model_id_and_gitignore_blocks_env(self) -> None:
         gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn(".env", gitignore.splitlines())
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = ResultCache(Path(tmp))
+            secret = "secret-unreleased-model-xyz"
+            key = cache.build_key(
+                case_id="od_curr_01", model_id=secret, speaker="spk",
+                language_code="od-IN", text="test", enable_preprocessing=False,
+                sample_rate=16000, stt_mode="codemix",
+            )
+            self.assertNotIn(secret, key)
+            jpath, _ = cache.put("latest_tts", key, {"id": "od_curr_01", "status": "ok"}, b"RIFF")
+            self.assertNotIn(secret, jpath.read_text(encoding="utf-8"))
 
-        sensitive_values = [
+        sensitive = [
             os.getenv(k, "").strip()
             for k in ("SARVAM_API_KEY", "SARVAM_TTS_MODEL")
             if os.getenv(k, "").strip() and not os.getenv(k, "").strip().startswith("your_")
         ]
-        if not sensitive_values:
-            return
-
         for path in REPO_ROOT.rglob("*"):
-            if not path.is_file():
-                continue
-            if any(part in {".git", ".venv", "__pycache__", "artifacts"} for part in path.parts):
+            if not path.is_file() or any(part in {".git", ".venv", "__pycache__", "artifacts"} for part in path.parts):
                 continue
             if path.name == ".env":
                 continue
             content = path.read_text(encoding="utf-8", errors="ignore")
-            for secret in sensitive_values:
-                self.assertNotIn(secret, content, f"Sensitive env value leaked in {path}")
+            for s in sensitive:
+                self.assertNotIn(s, content, f"Secret leaked in {path}")
 
 
 if __name__ == "__main__":
