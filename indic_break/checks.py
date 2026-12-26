@@ -43,6 +43,7 @@ _SPELLED_NUMBER_MARKERS = (
 _LITERAL_DECIMAL_RUPEE_PATTERNS = (
     re.compile(r"point\s+(?:five|two\s+five|seven\s+five|zero)\s+rupees?", re.I),
     re.compile(r"दशमलव\s+[^\s]+\s*(?:रुपये|रुपए)"),
+    re.compile(r"दशांश\s+[^\s]+\s*(?:रुपये|रुपए|rupees?)", re.I),
     re.compile(r"দশমিক\s+[^\s]+\s*(?:টাকা|রুপ)"),
     re.compile(r"₹\s*\d[\d,]*\.5\b(?!\d)(?!\s*(?:crore|lakh|cr\b|%))", re.I),
     re.compile(r"\d[\d,]*\.5\s+(?:rupees?|টাকা|রুপ|रुपये|रुपए|రూపాయ|ரூபாய்|ರೂಪಾಯಿ|രൂപ|रुपये|રૂપિયા|ਰੁਪਏ|ଟଙ୍କା)", re.I),
