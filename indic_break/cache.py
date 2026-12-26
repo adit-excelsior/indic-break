@@ -9,8 +9,8 @@ from typing import Any
 class ResultCache:
     """Content-addressed local disk cache that avoids re-spending hackathon credits.
 
-    The actual model identifier is hashed into the cache key and NEVER written
-    to disk in plaintext, keeping local artifacts safe from leaking unreleased IDs.
+    The raw model identifier is hashed into the cache key and NEVER written
+    to disk in plaintext, keeping artifacts safe from leaking unreleased IDs.
     """
 
     def __init__(self, cache_root: Path) -> None:
