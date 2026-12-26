@@ -1,29 +1,61 @@
 # Indic-Break
 
-Automated round-trip adversarial test harness and failure audit suite for **Sarvam's latest TTS model**.
+Automated round-trip adversarial test harness, A/B regression runner, and live audio audit dashboard for **Sarvam's latest TTS model**.
 
-Built for the Sarvam AI Year-End Hackathon (**Beta Testers** track), Indic-Break stress-tests the exact failure modes that break production Indian voice agents—Indian lakh/crore currency formats (`₹1,25,000.50`), spelled alphanumerics (`HDFC0004812`, GSTIN, PAN, UPI handles), DD/MM/YYYY dates, mid-clause code-switching, and punctuation traps—across **6 Indian languages** (`hi-IN`, `te-IN`, `ta-IN`, `kn-IN`, `bn-IN`, `en-IN`).
+Built for the Sarvam AI Year-End Hackathon (**Beta Testers** track), Indic-Break stress-tests the real failure modes that break Indian voice agents—Indian lakh/crore currency formats (`₹12,45,890.50`), spelled alphanumeric codes (`HDFC0004812`, GSTIN, PAN, UPI IDs), DD/MM/YYYY dates, ambiguous abbreviations (`Dr.`, `St.`, `Sec. 80C`), mid-clause code-switching, and punctuation traps—across **all 11 supported language codes** (`10` native Indian languages + `en-IN`).
 
-## Architecture (3 Sarvam AI Products)
+**Live Interactive Audio Dashboard:** [https://adit-excelsior.github.io/indic-break/](https://adit-excelsior.github.io/indic-break/)
 
-1. **Text-to-Speech (Sarvam's latest TTS model):** Synthesizes a curated 42-case adversarial corpus via `SARVAM_TTS_MODEL` (with optional `bulbul:v4-flash` baseline comparison and `enable_preprocessing` A/B toggle).
-2. **Speech-to-Text (`saaras:v4`):** Runs automated round-trip transcription (`mode="codemix"` / `"verbatim"`, deliberately without `keyterms` so ASR does not mask TTS mispronunciations).
-3. **Decisions API (`sarvam-prism`):** Evaluates each `(expected, transcript, deterministic_diff, audio_metrics)` tuple with calibrated probabilities across intelligibility (`noul`), failure category (`choice`), and production severity (`score`).
+## Architecture (5 Sarvam AI Products)
 
-## Project Layout
+| Product | Role in Indic-Break |
+| :--- | :--- |
+| **Bulbul (Sarvam's latest TTS model)** | Synthesizes adversarial prompts (`SARVAM_TTS_MODEL`), plus optional `bulbul:v4-flash` baseline & `enable_preprocessing` A/B runs |
+| **Saaras (`saaras:v4`)** | Round-trip ASR transcription (`codemix` / `verbatim`, deliberately without `keyterms` so TTS errors are not masked) |
+| **Sarvam Prism (`sarvam-prism`)** | **Independent, unanchored** calibrated semantic judge (`is_accurate`, `failure_category`, `severity`, `naturalness_quirk`) |
+| **Mayura / Sarvam Translate (`mayura:v1`)** | Back-translates regional transcripts into English inside the dashboard so reviewers can inspect any Indian language |
+| **Sarvam 105B (`sarvam-105b`)** | Auto-drafts reproducible executive bug summaries (`FINDINGS.md`) from aggregated audit telemetry |
+
+## Supported Indian Languages (77 Adversarial Cases)
+
+| Code | Language | Script Digit Normalization | Cases | Categories |
+| :--- | :--- | :--- | :---: | :--- |
+| `hi-IN` | Hindi | Devanagari (`०-९`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `bn-IN` | Bengali | Bengali (`০-৯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `ta-IN` | Tamil | Tamil (`௦-௯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `te-IN` | Telugu | Telugu (`౦-౯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `kn-IN` | Kannada | Kannada (`೦-೯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `ml-IN` | Malayalam | Malayalam (`൦-൯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `mr-IN` | Marathi | Devanagari (`०-९`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `gu-IN` | Gujarati | Gujarati (`૦-૯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `pa-IN` | Punjabi | Gurmukhi (`੦-੯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `od-IN` | Odia | Odia (`୦-୯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+| `en-IN` | Indian English | ASCII (`0-9`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
+
+## Key Findings (Live Pilot Audit)
+
+* **Indian lakh/crore grouping works:** `₹12,45,890.50` was spoken as *"twelve lakh forty five thousand..."* (never Western millions), with `0` API errors and `0` audio truncations across the 6-language pilot (`TTS p50: 2,213 ms`, `Saaras v4 p50: 1,510 ms`, `Sarvam Prism p50: 284 ms`).
+* **`.50` paise phrasing quirk caught:** In Hindi, Bengali, and Indian English, trailing `.50` currency values were read literally (*"point five rupees"* / *"दशमलव पाँच रुपये"*) rather than *"fifty paise"*.
+* **Day-3 grader fixes:** Upgraded raw string checks to `Decimal`-equivalent matching (`1.50 == 1.5`), spelled-out prose detection (deferred to semantic grading), a dedicated `paise_quirk` naturalness tracker, and **unanchored** Sarvam Prism judging (regex diffs are no longer fed into `prism_state`).
+
+## Project Structure
 
 ```text
 indic-break/
-├── corpus/
-│   └── adversarial_cases.json   # 42 adversarial prompts (6 languages x 7 categories)
+├── corpus/adversarial_cases.json   # 77 cases (11 languages x 7 categories)
 ├── indic_break/
-│   ├── cache.py                 # Content-addressed local disk cache (saves credits, hides model IDs)
-│   ├── checks.py                # Unicode Indic-digit normalization, token checks, WAV anomaly metrics
-│   └── runner.py                # AsyncSarvamAI batch runner with semaphore throttling
-├── tests/
-│   └── test_checks.py           # Unit tests + corpus schema + zero-leak verification
-├── run_audit.py                 # Main CLI entrypoint
-└── smoke_test.py                # Single-prompt Day-1 sanity check
+│   ├── cache.py                    # SHA-256 disk cache (never persists raw SARVAM_TTS_MODEL)
+│   ├── checks.py                   # 9-script Indic digit norm, Decimal matching, paise quirk, WAV metrics
+│   ├── compare.py                  # A/B regression delta analyzer (prep on/off or baseline vs latest)
+│   ├── digest.py                   # Sarvam 105B FINDINGS.md generator (with deterministic fallback)
+│   └── runner.py                   # AsyncSarvamAI runner (TTS -> Saaras -> Mayura -> Prism)
+├── tests/test_checks.py            # Offline unit tests + corpus + compare + zero-leak checks
+├── build_dashboard.py              # Compiles report.json + WAVs -> GitHub Pages docs/ bundle
+├── compare_runs.py                 # CLI for A/B comparison JSON + Markdown delta table
+├── rescore_cached_run.py           # 0-credit offline re-scorer using Day-3 Decimal logic
+├── run_audit.py                    # Main CLI entrypoint
+├── smoke_test.py                   # Single-prompt sanity check
+└── docs/                           # Live GitHub Pages site (JSON data-URI audio bundles)
 ```
 
 ## Quickstart
@@ -34,18 +66,25 @@ source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env       # Fill in SARVAM_API_KEY, SARVAM_TTS_MODEL, SARVAM_TTS_SPEAKER
 
-# 1. Run offline unit & zero-leak tests (0 credits)
+# 1. Offline unit & zero-leak tests (0 credits)
 python -m unittest discover -s tests -v
 
-# 2. Credit-safe 6-case sample (1 per language, cached locally)
-python run_audit.py --limit 6
+# 2. Credit-safe 11-language pilot (1 case per language, cached locally)
+python run_audit.py --limit 11 --translate
 
-# 3. Full 42-case audit across all 6 languages
-python run_audit.py --all
+# 3. Core 33-case fintech audit (currency + alphanumeric codes + dates/phones)
+python run_audit.py --categories currency_indian_numbering,alphanumeric_codes,phone_and_dates --all --translate
 
-# 4. Optional: compare against bulbul:v4-flash or test enable_preprocessing=True
-python run_audit.py --target baseline --limit 12
-python run_audit.py --preprocessing --limit 12
+# 4. Full 77-case audit + Sarvam 105B FINDINGS.md digest
+python run_audit.py --all --translate --digest
+
+# 5. A/B regression checks (preprocessing on vs off, or baseline vs latest)
+python run_audit.py --preprocessing --limit 11
+python run_audit.py --target baseline --limit 11
+python compare_runs.py artifacts/runs/<run_a>/report.json artifacts/runs/<run_b>/report.json
+
+# 6. Rebuild GitHub Pages dashboard (lossless JSON data-URI audio bundles)
+python build_dashboard.py --report artifacts/runs/<latest>/report.json --comparison artifacts/comparison.json --out docs
 ```
 
-All audio files, caches, and run reports are written locally under `artifacts/` (gitignored).
+All raw audio caches and `.env` credentials remain strictly local and gitignored.
