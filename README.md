@@ -32,13 +32,15 @@ Built for the Sarvam AI Year-End Hackathon (**Beta Testers** track), Indic-Break
 | `od-IN` | Odia | Odia (`୦-୯`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
 | `en-IN` | Indian English | ASCII (`0-9`) | 7 | Currency, Codes, Dates/Phone, Code-Mix, Abbr., Prosody, Nouns |
 
-## Key Findings (Live 11-Language Pilot Audit)
+## Key Findings (Core-33 + Dual A/B Across All 11 Codes)
 
-See full reproducible report in [`FINDINGS.md`](FINDINGS.md).
+See full reproducible reports in [`FINDINGS.md`](FINDINGS.md), [`COMPARISON_PREP.md`](COMPARISON_PREP.md), and [`COMPARISON_BASELINE.md`](COMPARISON_BASELINE.md).
 
-* **All 11 official codes live (`0` API errors):** Completed `hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `gu-IN`, `pa-IN`, `od-IN`, and `en-IN` with `0` silence or truncation anomalies (`TTS p50: 2,028 ms`, `Saaras v4 p50: 1,462 ms`, `Mayura p50: 1,176 ms`, `Sarvam Prism p50: 283 ms`). Automated score: **10 / 11 (90.9%)**; verified audio accuracy: **11 / 11**.
-* **Systematic `.50` paise phrasing quirk (8 / 8 `.50` prompts):** Every `.50` prompt (`hi`, `bn`, `en`, `ml`, `mr`, `gu`, `pa`, `od`) spoke `.50` literally (*"point five rupees"*, *"दशमलव पाँच रुपये"*, *"दशांश पाच rupees"*) rather than *"fifty paise"*. Prism's `naturalness_quirk` probability separated `.50` (`0.39–0.63`) from non-`.50` (`0.05–0.11`) prompts cleanly.
-* **Cross-product discovery (`mayura:v1` -> `sarvam-prism`):** In `hi_curr_01` and `mr_curr_01`, Mayura corrupted spelled-out Indic decimals/percentages (`₹1,25,000.50` -> `Rs.1,25,05.00`, `-0.25%` -> `Rs.0.025%`, Marathi `0.30%` -> *"zero point eighty crore rupees"*), poisoning Prism's `hi_curr_01` verdict. Mayura is now decoupled from `prism_state` and kept strictly for UI review.
+* **Currency (`11 / 11` passed):** Decoupling Mayura from Sarvam Prism lifted `hi_curr_01` (`0.50 → 0.94`) and `mr_curr_01` (`0.73 → 0.93`).
+* **24-hour IST times drop `PM` (`4 / 5` afternoon prompts):** `hi_date_01`, `mr_date_01`, `te_date_01`, and `bn_date_01` dropped `PM` (only `gu_date_01` kept `1:45 PM IST`); Mayura guessed `7:05 AM IST` on `bn_date_01` (`19:05 IST`).
+* **IFSC / PAN / UPI handle corruptions:** `ICIC0000419 → ICICI0000419` (`ta`), `BARB0AHMEDA → BARB0AHMED` & `AAACG1234K → AACCG1234K` (`gu`), `@okhdfcbank → @OKHDFC Bank` (`pa`) / `KHDFC Bank` (`kn`), `@okaxis → @OKAccess` (`te`). Exact wins: `hi`, `ml`, `mr`.
+* **Shared `.50` paise quirk & pacing delta vs `bulbul:v4-flash`:** `enable_preprocessing=True` kept `8/8` literal `.50` readings, and `bulbul:v4-flash` showed `7/8`. On matched currency prompts, Sarvam's latest TTS model spoke **~37% slower** (`14.60s` vs `10.68s` mean) and ran at **`1,954 ms` vs `1,349 ms`** median latency—explaining why 96-char `en_code_01` reached **`30.56s`** (Saaras v4 30s sync cap).
+* **Mayura glitches caught:** `kn_date_01` turned `11:20 IST` into `"eleven twenty-second century"`, and `od_date_01` output Romanized Hindi instead of English.
 
 ## Project Structure
 
