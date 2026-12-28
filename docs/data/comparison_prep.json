@@ -5,8 +5,12 @@
   "pass_rate_a": 1.0,
   "pass_rate_b": 1.0,
   "delta_pass_rate": 0.0,
-  "tts_p50_a": 2358.5,
+  "tts_p50_a": 1953.5,
   "tts_p50_b": 2114.3,
+  "tts_mean_a": 2088.9,
+  "tts_mean_b": 2534.1,
+  "duration_mean_a": 14.6,
+  "duration_mean_b": 14.04,
   "improved_to_pass": [],
   "regressed_to_fail": [],
   "both_pass_count": 11,
@@ -25,6 +29,8 @@
       "a_tts_ms": 1953.5,
       "b_tts_ms": 3175.4,
       "delta_tts_ms": 1221.9,
+      "a_duration_sec": 16.64,
+      "b_duration_sec": 14.16,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -41,6 +47,8 @@
       "a_tts_ms": 1899.8,
       "b_tts_ms": 2207.2,
       "delta_tts_ms": 307.4,
+      "a_duration_sec": 15.12,
+      "b_duration_sec": 14.48,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -57,6 +65,8 @@
       "a_tts_ms": 2004.6,
       "b_tts_ms": 2114.3,
       "delta_tts_ms": 109.7,
+      "a_duration_sec": 15.84,
+      "b_duration_sec": 15.36,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -73,6 +83,8 @@
       "a_tts_ms": 3664.2,
       "b_tts_ms": 3650.4,
       "delta_tts_ms": -13.8,
+      "a_duration_sec": 13.76,
+      "b_duration_sec": 13.44,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -89,6 +101,8 @@
       "a_tts_ms": 1788.8,
       "b_tts_ms": 1642.0,
       "delta_tts_ms": -146.8,
+      "a_duration_sec": 12.32,
+      "b_duration_sec": 11.84,
       "a_paise_quirk": false,
       "b_paise_quirk": false
     },
@@ -105,6 +119,8 @@
       "a_tts_ms": 1963.2,
       "b_tts_ms": 2109.9,
       "delta_tts_ms": 146.7,
+      "a_duration_sec": 14.4,
+      "b_duration_sec": 14.32,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -121,6 +137,8 @@
       "a_tts_ms": 1960.6,
       "b_tts_ms": 1918.8,
       "delta_tts_ms": -41.8,
+      "a_duration_sec": 15.44,
+      "b_duration_sec": 13.28,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -137,6 +155,8 @@
       "a_tts_ms": 1830.9,
       "b_tts_ms": 1951.5,
       "delta_tts_ms": 120.6,
+      "a_duration_sec": 13.76,
+      "b_duration_sec": 15.12,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -153,6 +173,8 @@
       "a_tts_ms": 1887.5,
       "b_tts_ms": 1954.6,
       "delta_tts_ms": 67.1,
+      "a_duration_sec": 15.52,
+      "b_duration_sec": 13.44,
       "a_paise_quirk": true,
       "b_paise_quirk": true
     },
@@ -169,6 +191,8 @@
       "a_tts_ms": 1731.7,
       "b_tts_ms": 3409.8,
       "delta_tts_ms": 1678.1,
+      "a_duration_sec": 11.36,
+      "b_duration_sec": 12.0,
       "a_paise_quirk": false,
       "b_paise_quirk": false
     },
@@ -185,6 +209,8 @@
       "a_tts_ms": 2292.6,
       "b_tts_ms": 3741.1,
       "delta_tts_ms": 1448.5,
+      "a_duration_sec": 16.48,
+      "b_duration_sec": 17.04,
       "a_paise_quirk": false,
       "b_paise_quirk": false
     }
