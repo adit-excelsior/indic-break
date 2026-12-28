@@ -4,7 +4,8 @@
 - **Run B:** Sarvam's latest TTS model (prep=False)
 - **Shared cases:** 11
 - **Pass rate:** 100.0% -> 100.0% (+0.0 pp)
-- **TTS p50 latency:** 1349.1 ms -> 2358.5 ms
+- **TTS p50 latency (matched subset):** 1349.1 ms -> 1953.5 ms
+- **Mean spoken duration (matched subset):** 10.68 s -> 14.60 s
 - **Improved to pass:** 0 | **Regressed to fail:** 0
 
 | Case | Lang | Category | Outcome | Prism Acc (A->B) | TTS ms (A->B) |
